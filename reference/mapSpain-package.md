@@ -30,10 +30,11 @@ Authors:
 
 Other contributors:
 
-- Eurostat ([ROR](https://ror.org/033d3q980)) \[copyright holder\]
+- Eurostat (ROR: 033d3q980, `https://ror.org/033d3q980`) \[copyright
+  holder\]
 
-- Instituto Geográfico Nacional ([ROR](https://ror.org/03yycdv57))
-  \[copyright holder\]
+- Instituto Geográfico Nacional (ROR: 03yycdv57,
+  `https://ror.org/03yycdv57`) \[copyright holder\]
 
 - Francisco J. Goerlich ([ORCID](https://orcid.org/0000-0003-1626-525X))
   \[contributor\]
