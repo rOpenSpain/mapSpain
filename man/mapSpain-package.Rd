@@ -30,8 +30,8 @@ Authors:
 
 Other contributors:
 \itemize{
-  \item Eurostat (\href{https://ror.org/033d3q980}{ROR}) [copyright holder]
-  \item Instituto Geográfico Nacional (\href{https://ror.org/03yycdv57}{ROR}) [copyright holder]
+  \item Eurostat (ROR: 033d3q980, \verb{https://ror.org/033d3q980}) [copyright holder]
+  \item Instituto Geográfico Nacional (ROR: 03yycdv57, \verb{https://ror.org/03yycdv57}) [copyright holder]
   \item Francisco J. Goerlich (\href{https://orcid.org/0000-0003-1626-525X}{ORCID}) [contributor]
 }
 
