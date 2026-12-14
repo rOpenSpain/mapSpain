@@ -117,29 +117,29 @@ Cache management utilities:
 # Do not run this. It would modify your current state.
 # \dontrun{
 my_cache <- esp_detect_cache_dir()
-#> ℹ Cache directory: /tmp/RtmpZq1Nkg/mapSpain.
+#> ℹ Cache directory: /tmp/Rtmpej9Zwe/mapSpain.
 
 # Set an example cache.
 ex <- file.path(tempdir(), "example", "cachenew")
 esp_set_cache_dir(ex)
-#> ℹ mapSpain cache directory is /tmp/RtmpZq1Nkg/example/cachenew.
+#> ℹ mapSpain cache directory is /tmp/Rtmpej9Zwe/example/cachenew.
 #> ℹ To save `cache_dir` for future sessions, run this function with `install` set to `TRUE`.
 
 esp_detect_cache_dir()
-#> ℹ Cache directory: /tmp/RtmpZq1Nkg/example/cachenew.
-#> [1] "/tmp/RtmpZq1Nkg/example/cachenew"
+#> ℹ Cache directory: /tmp/Rtmpej9Zwe/example/cachenew.
+#> [1] "/tmp/Rtmpej9Zwe/example/cachenew"
 
 # Restore the initial cache.
 esp_set_cache_dir(my_cache)
-#> ℹ mapSpain cache directory is /tmp/RtmpZq1Nkg/mapSpain.
+#> ℹ mapSpain cache directory is /tmp/Rtmpej9Zwe/mapSpain.
 #> ℹ To save `cache_dir` for future sessions, run this function with `install` set to `TRUE`.
 identical(my_cache, esp_detect_cache_dir())
-#> ℹ Cache directory: /tmp/RtmpZq1Nkg/mapSpain.
+#> ℹ Cache directory: /tmp/Rtmpej9Zwe/mapSpain.
 #> [1] TRUE
 # }
 
 
 esp_detect_cache_dir()
-#> ℹ Cache directory: /tmp/RtmpZq1Nkg/mapSpain.
-#> [1] "/tmp/RtmpZq1Nkg/mapSpain"
+#> ℹ Cache directory: /tmp/Rtmpej9Zwe/mapSpain.
+#> [1] "/tmp/Rtmpej9Zwe/mapSpain"
 ```
