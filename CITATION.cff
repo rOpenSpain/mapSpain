@@ -144,7 +144,7 @@ references:
     given-names: Jeroen
     email: jeroenooms@gmail.com
     orcid: https://orcid.org/0000-0002-4035-0289
-  year: '2025'
+  year: '2026'
   doi: 10.32614/CRAN.package.jsonlite
 - type: software
   title: 'leaflet: Create Interactive Web Maps with the JavaScript ''Leaflet'' Library'
@@ -237,6 +237,9 @@ references:
   - family-names: Dyba
     given-names: Krzysztof
     orcid: https://orcid.org/0000-0002-8614-3816
+  - family-names: Sumner
+    given-names: Michael D.
+    orcid: https://orcid.org/0000-0002-2471-7511
   year: '2026'
   doi: 10.32614/CRAN.package.terra
   version: '>= 1.1-4'
