@@ -1,7 +1,7 @@
 # Check access to SIANE data resources
 
-Check whether R has access to resources at
-<https://github.com/rOpenSpain/mapSpain/tree/sianedata>.
+Check access to a sample SIANE file. The function skips the request when
+offline or when the session is treated as a CRAN check.
 
 ## Usage
 
@@ -11,7 +11,8 @@ esp_check_access()
 
 ## Value
 
-Logical scalar, `TRUE` if accessible and `FALSE` otherwise.
+`TRUE` if the request succeeds or `FALSE` if it is skipped or the server
+returns an HTTP error.
 
 ## See also
 

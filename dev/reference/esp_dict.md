@@ -1,8 +1,8 @@
 # Convert and translate Spanish subdivision names and codes
 
 Convert Spanish subdivision names or identifiers among coding schemes
-such as NUTS, ISO2 and province codes. The function can also return
-human-readable names.
+such as NUTS, ISO 3166-2 and province codes. The function can also
+return human-readable names.
 
 ## Usage
 
@@ -54,10 +54,10 @@ value.
 
 This function uses internal dictionaries together with
 [countrycode](https://CRAN.R-project.org/package=countrycode) to map
-between schemes. When `origin == destination == "text"` the input is
-returned unchanged. Mixing names from different administrative levels,
-for example Autonomous Community or City and province, may produce `NA`
-values for some entries.
+between schemes. When `origin` and `destination` are both `"text"`, the
+function returns normalized names. For example, `"Ciudad de Ceuta"`
+becomes `"Ceuta"`. Mixing names from different administrative levels,
+such as a province and an Autonomous Community, may produce `NA` values.
 
 ## See also
 
@@ -82,7 +82,7 @@ esp_dict_region_code(vals, destination = "cpro")
 esp_dict_region_code(vals, destination = "iso2")
 #> [1] "ES-RI" "ES-C"  "ES-GI" "ES-MD"
 
-# From ISO2 to other codes.
+# Convert ISO 3166-2 subdivision codes to other codes.
 
 iso2vals <- c("ES-M", "ES-S", "ES-SG")
 esp_dict_region_code(iso2vals, origin = "iso2")

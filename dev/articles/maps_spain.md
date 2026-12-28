@@ -228,8 +228,9 @@ munic <- esp_get_munic_siane(verbose = TRUE)
 codes:
 
 - [`esp_dict_region_code()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_dict.md)
-  converts Spanish subdivision names and identifiers among NUTS, ISO2
-  and INE coding schemes (`codauto` and `cpro`).
+  converts Spanish subdivision names and identifiers among NUTS codes,
+  ISO 3166-2 subdivision codes (`iso2`) and INE codes (`codauto` and
+  `cpro`).
 - [`esp_dict_translate()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_dict.md)
   translates subdivision names into English, Spanish, Catalan, Basque or
   Galician.
@@ -250,7 +251,7 @@ esp_dict_region_code(vals, destination = "cpro")
 esp_dict_region_code(vals, destination = "iso2")
 #> [1] "ES-RI" "ES-C"  "ES-GI" "ES-MD"
 
-# Convert from ISO2 to other codes.
+# Convert ISO 3166-2 subdivision codes to other codes.
 
 iso2vals <- c("ES-M", "ES-S", "ES-SG")
 esp_dict_region_code(iso2vals, origin = "iso2")

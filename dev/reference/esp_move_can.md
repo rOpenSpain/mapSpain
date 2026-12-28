@@ -20,10 +20,10 @@ esp_move_can(x, moveCAN = TRUE)
 
 - moveCAN:
 
-  A logical `TRUE/FALSE` or a vector of coordinates `c(lat, lon)`. It
-  places the Canary Islands close to Spain's mainland. Initial position
-  can be adjusted using the vector of coordinates. See **Displacing the
-  Canary Islands** in `esp_move_can()`.
+  Use `TRUE` to move the Canary Islands closer to mainland Spain or
+  `FALSE` to keep their original coordinates. To adjust the default
+  displacement, supply `c(lon, lat)` in degrees. For example, `c(13, 0)`
+  moves the islands farther east. See `esp_move_can()`.
 
 ## Value
 

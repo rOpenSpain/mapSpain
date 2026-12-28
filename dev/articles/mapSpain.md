@@ -24,8 +24,8 @@ map with
 
 **mapSpain** also includes a dictionary that translates Spanish
 subdivision names into English, Spanish, Catalan, Basque and Galician.
-It converts names and codes among the NUTS, ISO2 and INE coding
-standards.
+It converts names and codes across NUTS, ISO 3166-2 (`iso2`) and INE
+coding systems.
 
 ## Caching
 
@@ -177,7 +177,13 @@ ggplot(ccaa_sf) +
   ) +
   theme_void() +
   theme(legend.position.inside = c(0.1, 0.6)) +
-  labs(caption = "Source: CartoBase ANE 2006-2024 CC-BY 4.0 ign.es, INE")
+  labs(
+    caption = paste(
+      "Population: INE. Boundaries: GISCO, Eurostat.",
+      giscoR::gisco_attributions("en"),
+      sep = "\n"
+    )
+  )
 ```
 
 ![Choropleth map of Spanish autonomous communities and cities. Shading
@@ -235,7 +241,13 @@ ggplot(munic_pop) +
     legend.text.position = "bottom",
     legend.key.width = unit(30, "pt")
   ) +
-  labs(caption = "Source: CartoBase ANE 2006-2024 CC-BY 4.0 ign.es, INE")
+  labs(
+    caption = paste(
+      "Population: INE.",
+      "Obra derivada de CartoBase ANE 2006-2026 CC-BY 4.0 ign.es",
+      sep = "\n"
+    )
+  )
 ```
 
 ![Choropleth map of Spanish municipalities. Color groups population

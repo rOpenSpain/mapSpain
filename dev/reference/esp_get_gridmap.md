@@ -41,9 +41,9 @@ You can use and mix names, ISO codes, `"codauto"` or `"cpro"` codes (see
 [esp_codelist](https://ropenspain.github.io/mapSpain/dev/reference/esp_codelist.md))
 and NUTS codes of different levels.
 
-When using a code corresponding to a higher level (for example,
-`esp_get_prov("Andalucia")`), all the corresponding units of that level
-are provided (in this case, all the provinces of Andalusia).
+To select all provinces in an Autonomous Community, pass its name or
+code to `esp_get_grid_prov()` or `esp_get_hex_prov()`. For example,
+`esp_get_grid_prov("Andalucia")` returns all provinces of Andalusia.
 
 Results are provided in **EPSG:4258**. Use
 [`sf::st_transform()`](https://r-spatial.github.io/sf/reference/st_transform.html)

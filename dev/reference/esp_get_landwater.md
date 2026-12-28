@@ -94,16 +94,15 @@ Data distributed through the `sianedata` data branch, see
 
 - spatialtype:
 
-  **\[deprecated\]** character string. Use `esp_get_wetlands()` instead
-  of `"spatialtype"` for wetlands.
+  **\[deprecated\]** character string. To retrieve wetlands, use
+  `esp_get_wetlands()` instead of setting `spatialtype = "area"`.
 
 - moveCAN:
 
-  A logical `TRUE/FALSE` or a vector of coordinates `c(lat, lon)`. It
-  places the Canary Islands close to Spain's mainland. Initial position
-  can be adjusted using the vector of coordinates. See **Displacing the
-  Canary Islands** in
-  [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md).
+  Controls the displacement of the Canary Islands for
+  `esp_get_rivers()`. See
+  [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md)
+  for details. `esp_get_wetlands()` ignores this argument.
 
 - name:
 

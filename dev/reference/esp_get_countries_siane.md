@@ -48,9 +48,10 @@ Data distributed through the `sianedata` data branch, see
 
 - year:
 
-  Character string or number. Release year. It must use format `YYYY`
-  (assuming end of year) or `YYYY-MM-DD`. Historical information starts
-  as of 2005.
+  Reference date for selecting boundaries. Supply a `Date`, a string in
+  `YYYY-MM-DD` format or a four-digit year to select December 31 of that
+  year. Use [`Sys.Date()`](https://rdrr.io/r/base/Sys.time.html) (the
+  default) for today's boundaries. Historical data start in 2005.
 
 - epsg:
 

@@ -50,5 +50,12 @@ grid](https://www.eea.europa.eu/en/datahub/datahubitem-view/3c362237-daa4-45e2-8
 
 ## Value
 
-An [`sf`](https://r-spatial.github.io/sf/reference/sf.html) `POLYGON`
-object.
+This function always raises an error.
+
+## Examples
+
+``` r
+# Show the error message for the discontinued grid.
+tryCatch(esp_get_grid_EEA(), error = conditionMessage)
+#> [1] "\033[1m\033[22m`esp_get_grid_EEA()` was deprecated in mapSpain 1.0.0 and is now\ndefunct.\n\033[36mℹ\033[39m The source file is no longer available for download."
+```

@@ -56,9 +56,10 @@ Data distributed through the `sianedata` data branch, see
 
 - year:
 
-  Character string or number. Release year. It must use format `YYYY`
-  (assuming end of year) or `YYYY-MM-DD`. Historical information starts
-  as of 2005.
+  Reference date for selecting boundaries. Supply a `Date`, a string in
+  `YYYY-MM-DD` format or a four-digit year to select December 31 of that
+  year. Use [`Sys.Date()`](https://rdrr.io/r/base/Sys.time.html) (the
+  default) for today's boundaries. Historical data start in 2005.
 
 - epsg:
 
@@ -103,10 +104,10 @@ Data distributed through the `sianedata` data branch, see
 
 - moveCAN:
 
-  A logical `TRUE/FALSE` or a vector of coordinates `c(lat, lon)`. It
-  places the Canary Islands close to Spain's mainland. Initial position
-  can be adjusted using the vector of coordinates. See **Displacing the
-  Canary Islands** in
+  Use `TRUE` to move the Canary Islands closer to mainland Spain or
+  `FALSE` to keep their original coordinates. To adjust the default
+  displacement, supply `c(lon, lat)` in degrees. For example, `c(13, 0)`
+  moves the islands farther east. See
   [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md).
 
 - rawcols:

@@ -53,33 +53,31 @@ esp_get_tiles(
 
 - zoom:
 
-  Character string or number. Only valid for WMTS providers, zoom level
-  to be downloaded. If `NULL`, it is determined automatically. If set,
-  it overrides `zoommin`. For a single
-  [`sf`](https://r-spatial.github.io/sf/reference/sf.html) `POINT` with
-  `zoom = NULL`, the function sets a zoom level of 18. See **Details**.
+  WMTS zoom level as a number or string. If `NULL`, the function selects
+  a zoom level automatically. For a single `POINT`, the default is `18`.
+  An explicit zoom level overrides `zoommin`. See **Details**.
 
 - zoommin:
 
-  Character string or number. Delta on default `zoom`. The default value
-  is designed to download fewer tiles than you probably want. Use `1` or
-  `2` to increase the resolution.
+  Offset added to the automatic zoom level for WMTS requests. Set to `1`
+  or `2` to increase the resolution.
 
 - crop:
 
-  Logical. If `TRUE`, crop results to the specified `x` extent. If `x`
-  is an [`sf`](https://r-spatial.github.io/sf/reference/sf.html) object
-  with one `POINT`, `crop` is set to `FALSE`. See
+  Logical. If `TRUE`, crop the result to the expanded bounding box of
+  `x`. A single `POINT` disables cropping. See
   [`terra::crop()`](https://rspatial.github.io/terra/reference/crop.html).
 
 - res:
 
-  Character string or number. Only valid for WMS providers. Resolution
-  (in pixels) of the final tile.
+  Number or character string. Width and height of the requested WMS
+  image in pixels.
 
 - bbox_expand:
 
-  Number. Expansion percentage of the bounding box of `x`.
+  Fraction by which to increase the width and height of the bounding
+  box. The default `0.05` adds 5% to each dimension. For WMS, the
+  function first makes the box square using the longer side.
 
 - transparent:
 
@@ -87,7 +85,7 @@ esp_get_tiles(
 
 - mask:
 
-  Logical. `TRUE` to mask the result to `x`. See
+  Logical. If `TRUE`, mask pixels outside `x`. See
   [`terra::mask()`](https://rspatial.github.io/terra/reference/mask.html).
 
 - update_cache:
@@ -134,7 +132,7 @@ wiki](https://wiki.openstreetmap.org/wiki/Zoom_levels):
 For a complete list of providers, see
 [esp_tiles_providers](https://ropenspain.github.io/mapSpain/dev/reference/esp_tiles_providers.md).
 
-Most WMS/WMTS providers provide tiles on
+Most WMS and WMTS providers serve tiles in
 [`"EPSG:3857"`](https://epsg.io/3857). If the tile looks deformed, try
 projecting `x` first:
 

@@ -13,7 +13,7 @@
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.4.10/font.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/Roboto-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><script src="working_imagery_files/libs/quarto-html/popper.min.js"></script><script src="working_imagery_files/libs/quarto-html/tippy.umd.min.js"></script><link href="working_imagery_files/libs/quarto-html/tippy.css" rel="stylesheet">
@@ -45,7 +45,7 @@
 
     <a class="navbar-brand me-2" href="../index.html"><img src="../apple-touch-icon.png" alt="mapSpain logo" height="34" width="34" class="d-inline-block me-1">mapSpain</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.2.1.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.3.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -136,7 +136,7 @@
 <span>  cache_dir <span class="op">=</span> <span class="st">"./maps_spain/"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Convert to Mercator (EPSG:3857), a common choice when working with tiles.</span></span>
+<span><span class="co"># Reproject to Web Mercator (EPSG:3857) for the tile layer.</span></span>
 <span><span class="va">lgn_borders</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-spatial.github.io/sf/reference/st_transform.html" class="external-link">st_transform</a></span><span class="op">(</span><span class="va">lgn_borders</span>, <span class="fl">3857</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">tile_lgn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/esp_get_tiles.html">esp_get_tiles</a></span><span class="op">(</span></span>
@@ -470,7 +470,7 @@ Figure 6: Example of a basemap using ThunderForest
 </div>
 </section></section><section class="level2"><h2 id="available-providers">Available providers<a class="anchor" aria-label="anchor" href="#available-providers"></a>
 </h2>
-<p>The <code>esp_tiles_providers</code> list contains metadata for the tile providers used by the functions above. It includes all arguments required to reproduce each API request. The table below shows the static URL for each provider:</p>
+<p><code>esp_tiles_providers</code> lists the built-in providers and their settings. The table below shows each provider’s URL template. <code><a href="../reference/esp_get_tiles.html">esp_get_tiles()</a></code> fills in the bounding box or tile coordinates for the requested area.</p>
 <div class="cell">
 <div class="cell-output-display">
 <div class="reactable html-widget html-fill-item" id="leaflet-prov-summ" style="width:auto;height:auto;"></div>
@@ -635,7 +635,10 @@ Figure 6: Example of a basemap using ThunderForest
       <div class="col-md">
         <h4 data-toc-skip>About <img src="../logo.png" alt="mapSpain logo" height="24" class="round-logo">
           mapSpain</h4>
-        <a href="https://dieghernan.github.io/" class="external-link">Diego Hernangómez</a><br><span class="ROS-light">rOpenSpain</span>
+        <div class="author-wrapper">
+          <p>Developed by <a href="https://dieghernan.github.io/" class="external-link">Diego Hernangómez</a>.</p>
+          <p>Part of the <span class="ROS-light">rOpenSpain</span> project.</p>
+        </div>
         <hr class="d-md-none">
 </div>
       <div class="col-md offset-md-4">
@@ -647,8 +650,9 @@ Figure 6: Example of a basemap using ThunderForest
           works together to create high-quality <strong>R</strong> packages for
           the analysis and use of Spanish data of general interest.
         </p>
-        <p class="fst-italic text-md-end">"rOpenSci is our form, Spanish public
-          data our matter"</p>
+        <blockquote class="fst-italic small py-0 px-2 border-2">
+          "rOpenSci is our form, Spanish public data our matter"
+        </blockquote>
         <hr class="d-md-none">
 </div>
     </div>

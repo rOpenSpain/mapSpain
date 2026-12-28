@@ -2,22 +2,27 @@
 
 ## This package
 
-This repository includes repo-local AI review assets under `.github/`.
-When an AI task names one of these agents or skills, load the repo-local
-definition first, before using any global user-level copy:
+This repository includes review agents under `.github/agents/` and
+skills under `.agents/skills/`, installed from
+`dieghernan/agent-skills`. When an AI task names one of these agents or
+skills, load the repo-local definition first, before using any global
+user-level copy:
 
 - `review-comments`: load `.github/agents/review-comments.agent.md`
-  together with `.github/skills/proofread-comments/SKILL.md`.
+  together with `.agents/skills/proofread-comments/SKILL.md`.
 - `review-docs`: load `.github/agents/review-docs.agent.md` together
-  with `.github/skills/proofread-docs/SKILL.md`.
+  with `.agents/skills/proofread-docs/SKILL.md`.
 - `proofread-comments`: load
-  `.github/skills/proofread-comments/SKILL.md`.
-- `proofread-docs`: load `.github/skills/proofread-docs/SKILL.md`.
+  `.agents/skills/proofread-comments/SKILL.md`.
+- `proofread-docs`: load `.agents/skills/proofread-docs/SKILL.md`.
 
-Treat `.github/agents/` and `.github/skills/` as the canonical, portable
-definitions for this package. They are intended to be shared across
-packages with the same AI documentation-review setup, so avoid
-hard-coded local paths such as user profile directories.
+Treat `.github/agents/` and `.agents/skills/` as the portable
+definitions for this package. The skill source of truth is
+`dieghernan/agent-skills`; use
+`npx skills update --source dieghernan/agent-skills -p -y` to update
+installed copies, then review the changes and `skills-lock.json`. Avoid
+editing installed skills directly or adding hard-coded user profile
+paths.
 
 If a requested repo-local agent or skill is missing, say so briefly and
 fall back to the best available global or built-in workflow.
@@ -124,7 +129,15 @@ desirability:
 
 - Every user-facing function should be exported and have roxygen2
   documentation.
-- Internal functions should not have roxygen documentation.
+- Following the tidyverse documentation guide, document internal
+  functions with roxygen2 comments and `@noRd` to suppress `.Rd`
+  generation. Keep them unexported and do not add `@noRd` blocks to the
+  pkgdown reference index.
+- Add missing internal documentation only when documentation
+  completeness is in scope, not during a proofreading-only task.
+  Preserve existing internal help topics and shared `@rdname` topics
+  unless changing them is explicitly requested; do not suppress them
+  automatically.
 - Wrap roxygen2 comments to 80 characters.
 - Whenever you add a new (non-internal) documentation topic, also add
   the topic to `_pkgdown.yml`.

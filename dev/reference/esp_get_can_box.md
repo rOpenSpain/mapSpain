@@ -1,12 +1,10 @@
 # Canary Islands inset box and outline
 
-Create an [`sf`](https://r-spatial.github.io/sf/reference/sf.html)
-`POLYGON` or `LINESTRING` that can mark or frame the Canary Islands when
-they are displayed as an inset on maps of Spain. This object is useful
-together with
+Draw a box or an outline around the Canary Islands in an inset map of
+Spain. Use
 [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md)
-and the `moveCAN` arguments available in other
-[mapSpain](https://CRAN.R-project.org/package=mapSpain) getters.
+or the `moveCAN` argument in other functions to move the islands into
+the inset.
 
 `esp_get_can_provinces()` returns a small `LINESTRING` used to mark the
 separator between the two provinces of the Canary Islands. This helper
@@ -38,10 +36,10 @@ Coordinates of `esp_get_can_provinces()` derived from CartoBase ANE
 
 - moveCAN:
 
-  A logical `TRUE/FALSE` or a vector of coordinates `c(lat, lon)`. It
-  places the Canary Islands close to Spain's mainland. Initial position
-  can be adjusted using the vector of coordinates. See **Displacing the
-  Canary Islands** in
+  Use `TRUE` to move the Canary Islands closer to mainland Spain or
+  `FALSE` to keep their original coordinates. To adjust the default
+  displacement, supply `c(lon, lat)` in degrees. For example, `c(13, 0)`
+  moves the islands farther east. See
   [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md).
 
 - epsg:
@@ -59,8 +57,11 @@ Coordinates of `esp_get_can_provinces()` derived from CartoBase ANE
 
 ## Value
 
-An [`sf`](https://r-spatial.github.io/sf/reference/sf.html) object: a
-`POLYGON` (when `style = "poly"`) or a `LINESTRING` (other styles).
+Both functions return an
+[`sfc`](https://r-spatial.github.io/sf/reference/sfc.html) object.
+`esp_get_can_box()` returns a `POLYGON` for `style = "poly"` and a
+`LINESTRING` for other styles. `esp_get_can_provinces()` returns a
+`LINESTRING`.
 
 ## Details
 
@@ -68,8 +69,7 @@ The `style` parameter controls the geometry returned:
 
 - `"box"`: a rectangular boundary returned as a `LINESTRING`.
 
-- `"poly"`: a slightly expanded rectangle returned as a filled
-  `POLYGON`.
+- `"poly"`: a slightly expanded rectangle returned as a `POLYGON`.
 
 - `"left"` / `"right"`: decorative `LINESTRING` variants that follow the
   western or eastern side of the islands, respectively.

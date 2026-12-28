@@ -2,15 +2,28 @@
 
 ## mapSpain (development version)
 
+- Reviewed function documentation, vignettes and console messages for
+  accuracy and clarity. The documentation now gives the correct
+  coordinate order for `moveCAN` (`c(lon, lat)`), clarifies how
+  [`esp_set_cache_dir()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_set_cache_dir.md)
+  and
+  [`esp_clear_cache()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_clear_cache.md)
+  handle the cache, and corrects data attributions in map captions.
+
+## mapSpain 1.3.0
+
+CRAN release: 2026-11-18
+
+- **mapSpain** now requires **R** 4.2.0 or later.
 - SIANE functions now use the CartoBase ANE 2026 distribution, including
   revisions to historical names and geometries. Use
   `update_cache = TRUE` to refresh previously cached data.
-- `esp_tiles_providers` now uses leaflet-providersESP v1.5.0, adding
-  historical imagery and maps, flood hazards, protected areas,
-  statistical boundaries, slopes, geology, agriculture, forests, routes
-  and solar potential alongside updated service URLs, WMS versions,
-  styles and zoom limits. `Copernicus.RiparianGreen` remains available
-  for compatibility but its upstream service is unavailable
+- `esp_tiles_providers` now uses **leaflet-providersESP** version 1.5.0.
+  New layers cover historical imagery and maps, flood hazards, protected
+  areas, statistical boundaries, slopes, geology, agriculture, forests,
+  routes and solar potential. The update also revises service URLs, WMS
+  versions, styles and zoom limits. `Copernicus.RiparianGreen` remains
+  available for compatibility, but the upstream service is unavailable
   ([\#146](https://github.com/rOpenSpain/mapSpain/issues/146),
   [\#147](https://github.com/rOpenSpain/mapSpain/issues/147)).
 
@@ -20,8 +33,8 @@ CRAN release: 2026-08-31
 
 - Console messages now use clearer semantic formatting and distinguish
   warnings from status alerts.
-- Query timeout can also be controlled with the `MAPSPAIN_TIMEOUT`
-  environment variable.
+- The `MAPSPAIN_TIMEOUT` environment variable sets the request timeout
+  in seconds. The `mapspain_timeout` option takes precedence.
 - `esp_tiles_providers` now uses `service=WMS&version=1.3.0` for all WMS
   providers.
 
@@ -43,18 +56,16 @@ CRAN release: 2026-03-26
 - Migrated package vignettes to **Quarto**.
 - Minimum **httr2** version is now 1.2.0 to ensure compatibility with
   **giscoR**.
-- Query timeout can be controlled with `options(mapspain_timeout)` using
-  [`httr2::req_timeout()`](https://httr2.r-lib.org/reference/req_timeout.html).
-  The default value is `httr2::req_timeout(..., seconds = 300)` (5
-  minutes).
+- Use `options(mapspain_timeout = 600)` to allow ten minutes per
+  request. The default timeout is 300 seconds (5 minutes).
 
 ## mapSpain 1.0.0
 
 CRAN release: 2026-01-17
 
-This major release introduces a full overhaul of the codebase and test
-suite. Requests now use **httr2**, and cached files are reorganized into
-topic-based subfolders for easier management.
+This release overhauls the codebase and test suite. Requests now use
+**httr2**. Cached files are organized into topic-based subfolders for
+easier management.
 
 > Because of internal changes, **existing caches are not compatible**
 > with this release and must be rebuilt.
@@ -66,30 +77,26 @@ managing the persistent cache directory. If you have an existing cache
 directory, you will receive a one-time notification about this
 migration.
 
-The package now requires **R** \>= 4.1. Dependency updates improve
-performance and maintainability. All functions return tidy objects,
-either `tibble` objects or `sf` objects with `tibble` data.
+Dependency updates improve performance and maintainability. The package
+now returns tibbles for tabular data and `sf` objects for vector
+geometries.
 
-Several new functions and arguments have been added, some functions
-renamed and others deprecated. All bundled datasets have been updated to
-their latest versions.
+This release adds functions and arguments, renames or deprecates several
+functions and updates all bundled datasets.
 
 ### Breaking changes
 
-- Minimum required **R** version is now 4.1.0.
+- **mapSpain** now requires **R** 4.1.0 or later.
 - Removed dependency on **slippymath**
   ([\#126](https://github.com/rOpenSpain/mapSpain/issues/126)).
+- Removed `esp_munic.sf`.
+- Removed `leaflet.providersESP.df`, superseded in **mapSpain** 0.8.0.
+- Removed `pobmun19`, replaced by `pobmun25`.
 - [`esp_get_grid_EEA()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_EEA.md)
-  is deprecated and defunct because the source file is no longer
-  available.
+  is defunct because the source file is no longer available.
 - `providerEspTileOptions()` has been removed. Use
   [`leaflet::providerTileOptions()`](https://rstudio.github.io/leaflet/reference/addProviderTiles.html)
   instead.
-- Removed dataset `?esp_munic.sf`.
-- Removed dataset `?leaflet.providersESP.df`, superseded in **mapSpain**
-  v0.8.0.
-- Removed dataset `?pobmun19`, replaced by
-  [`?pobmun25`](https://ropenspain.github.io/mapSpain/dev/reference/pobmun25.md).
 
 ### Deprecations and new function names
 
@@ -98,10 +105,9 @@ their latest versions.
   [`esp_get_spain()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_spain.md).
   The old name still works.
 - [`esp_get_rivers()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_landwater.md)
-  deprecates the `resolution` and `spatialtype` arguments. Wetlands
-  support has been moved to the new
+  deprecates the `resolution` and `spatialtype` arguments. Use
   [`esp_get_wetlands()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_landwater.md)
-  function.
+  for wetlands.
 - [`esp_getTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
   has been renamed to
   [`esp_get_tiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md).
@@ -109,23 +115,21 @@ their latest versions.
 
 ### New features
 
-- Added dataset
-  [`?esp_nuts_2024`](https://ropenspain.github.io/mapSpain/dev/reference/esp_nuts_2024.md),
-  replacing `?esp_nuts.sf`.
+- Added `esp_nuts_2024`, replacing `esp_nuts.sf`.
 - [`esp_get_attributions()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_attributions.md)
   retrieves tile provider attributions.
 - [`esp_get_countries_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_countries_siane.md)
   retrieves all countries available in **SIANE** at a given date.
 - [`esp_get_rivers()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_landwater.md)
-  gains a new `moveCAN` argument.
+  now accepts `moveCAN` to reposition the Canary Islands.
 - [`esp_get_spain_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_spain_siane.md)
-  is analogous to
-  [`esp_get_spain()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_spain.md)
-  but uses **SIANE** data.
+  retrieves Spain’s boundaries from **SIANE** using the same interface
+  as
+  [`esp_get_spain()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_spain.md).
 - [`esp_get_stations()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_railway.md)
   replaces `esp_get_railway(..., spatialtype = "point")`.
 - [`esp_get_tiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
-  can be used with providers that need an API key.
+  now supports providers that require an API key.
 - [`esp_siane_bulk_download()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_siane_bulk_download.md)
   downloads all **SIANE** datasets to a specified `cache_dir` in a
   single step.
@@ -166,10 +170,9 @@ CRAN release: 2024-01-23
 - [`esp_detect_cache_dir()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_set_cache_dir.md)
   shows the current cache directory.
 - [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md)
-  was added as a helper to displace standalone `sf` objects in the
-  Canary Islands.
+  now lets you reposition standalone `sf` objects in the Canary Islands.
 - [`esp_move_can()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_move_can.md)
-  is used internally by all functions.
+  now handles Canary Islands displacement across the package.
 - `layer_spatraster()` was removed after being deprecated in
   **mapSpain** 0.6.2.
 
@@ -178,48 +181,47 @@ CRAN release: 2024-01-23
 CRAN release: 2023-07-12
 
 - Improved download of NUTS data from **giscoR**.
-- Upgraded
-  [`?esp_tiles_providers`](https://ropenspain.github.io/mapSpain/dev/reference/esp_tiles_providers.md)
-  to <https://dieghernan.github.io/leaflet-providersESP/> v1.3.3. New
-  providers include `IDErioja.Base`, `IDErioja.Relieve`,
-  `IDErioja.Claro` and `IDErioja.Oscuro`.
+- `esp_tiles_providers` now uses
+  [**leaflet-providersESP**](https://dieghernan.github.io/leaflet-providersESP/)
+  version 1.3.3. New providers include `IDErioja.Base`,
+  `IDErioja.Relieve`, `IDErioja.Claro` and `IDErioja.Oscuro`.
 - [`esp_getTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
-  now supports non-OGC-compliant WMTS providers, such as **Stamen** or
-  **OpenStreetMap**. See examples.
+  now supports non-OGC-compliant WMTS providers such as **Stamen** or
+  **OpenStreetMap**. See the examples in the function documentation.
 
 ## mapSpain 0.7.0
 
 CRAN release: 2022-12-22
 
 - Changed how the package manages tile providers.
-- Upgraded `?leaflet.providersESP.df` to
-  <https://dieghernan.github.io/leaflet-providersESP/> v1.3.2.
-- `?leaflet.providersESP.df` is superseded in favor of
-  [`?esp_tiles_providers`](https://ropenspain.github.io/mapSpain/dev/reference/esp_tiles_providers.md).
+- `esp_tiles_providers` supersedes `leaflet.providersESP.df`.
+- `leaflet.providersESP.df` now uses
+  [**leaflet-providersESP**](https://dieghernan.github.io/leaflet-providersESP/)
+  version 1.3.2.
 - [`esp_getTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
   can use a custom URL with the `type` argument
   ([\#88](https://github.com/rOpenSpain/mapSpain/issues/88)).
 - [`esp_make_provider()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_make_provider.md)
-  was added to help create custom providers.
+  creates custom tile providers.
 
 ## mapSpain 0.6.2
 
 CRAN release: 2022-08-13
 
 - `moveCAN` is now an explicit argument in the relevant functions.
-- Deprecated `layer_spatraster()`. Use
-  [`tidyterra::geom_spatraster_rgb()`](https://dieghernan.github.io/tidyterra/reference/geom_spatraster_rgb.html)
-  instead.
 - [`esp_get_comarca()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_comarca.md)
   gets comarcas from INE.
-- [`esp_get_hex_prov()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
+- [`esp_get_hex_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
   and
-  [`esp_get_hex_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
-  fix geometries.
-- Added functions to get simplified maps from INE,
+  [`esp_get_hex_prov()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
+  now return corrected geometries.
+- [`esp_get_simpl_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_simpl.md)
+  and
   [`esp_get_simpl_prov()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_simpl.md)
-  and
-  [`esp_get_simpl_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_simpl.md).
+  now provide simplified maps from INE.
+- `layer_spatraster()` is deprecated. Use
+  [`tidyterra::geom_spatraster_rgb()`](https://dieghernan.github.io/tidyterra/reference/geom_spatraster_rgb.html)
+  instead.
 
 ## mapSpain 0.6.1
 
@@ -232,10 +234,10 @@ CRAN release: 2022-02-25
 
 CRAN release: 2022-02-18
 
-- Improved regex search on municipalities. Letter case is now ignored.
-- Upgraded `?leaflet.providersESP.df` to
-  <https://dieghernan.github.io/leaflet-providersESP/> v1.3.0. New
-  providers include `Catastro.BuildingPart`,
+- Municipality searches now ignore case in regular expressions.
+- `leaflet.providersESP.df` now uses
+  [**leaflet-providersESP**](https://dieghernan.github.io/leaflet-providersESP/)
+  version 1.3.0. New providers include `Catastro.BuildingPart`,
   `Catastro.AdministrativeBoundary` and `Catastro.AdministrativeUnit`.
 - [`esp_getTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
   gains a new `options` argument.
@@ -246,12 +248,12 @@ CRAN release: 2022-01-25
 
 - Rebuilt coding database to avoid encoding errors.
 - Fixed Galician translations.
-- Added grid functions
-  [`esp_get_grid_MTN()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_MTN.md),
-  [`esp_get_grid_BDN()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_BDN.md),
-  [`esp_get_grid_EEA()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_EEA.md)
-  and
+- [`esp_get_grid_BDN()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_BDN.md),
+  [`esp_get_grid_EEA()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_EEA.md),
   [`esp_get_grid_ESDAC()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_ESDAC.md)
+  and
+  [`esp_get_grid_MTN()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_grid_MTN.md)
+  now provide geographic grids
   ([\#61](https://github.com/rOpenSpain/mapSpain/issues/61)).
 
 ## mapSpain 0.4.0
@@ -260,18 +262,18 @@ CRAN release: 2021-10-14
 
 - Switched from **raster** to **terra**.
 - Cleaned up dependencies. Imagery packages moved to `Suggests`.
-- Added `layer_spatraster()`.
 - Moved examples to **ggplot2**.
+- `layer_spatraster()` adds raster layers to **ggplot2** maps.
 
 ## mapSpain 0.3.1
 
 CRAN release: 2021-09-10
 
-- Fixed an error on **CRAN** related to the cache folder
+- Fixed a **CRAN** error related to the cache folder
   ([\#52](https://github.com/rOpenSpain/mapSpain/issues/52)).
-- Added
-  [`esp_clear_cache()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_clear_cache.md).
 - Updated documentation with `@family` tags.
+- [`esp_clear_cache()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_clear_cache.md)
+  now lets you clear the package cache.
 
 ## mapSpain 0.3.0
 
@@ -284,33 +286,32 @@ CRAN release: 2021-09-01
 - [`esp_getTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
   gains a new `zoommin` argument.
 - [`esp_set_cache_dir()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_set_cache_dir.md)
-  improves caching with
-  [`rappdirs::user_cache_dir()`](https://rappdirs.r-lib.org/reference/user_cache_dir.html).
-  The `cache_dir` path is now stored, so it does not need to be set
-  again in each new session.
+  now uses
+  [`rappdirs::user_cache_dir()`](https://rappdirs.r-lib.org/reference/user_cache_dir.html)
+  and saves the cache path across sessions.
 
 ## mapSpain 0.2.3
 
 CRAN release: 2021-04-25
 
-- Moved minimum version of **giscoR** to v0.2.4.
-- Fixed typos in
-  [`esp_dict_translate()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_dict.md)
-  ([\#36](https://github.com/rOpenSpain/mapSpain/issues/36)).
-- Do not run examples on tiles because the server sometimes does not
-  respond.
-- **CRAN** fixes removed a broken link in
-  [`addProviderEspTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/addProviderEspTiles.md)
-  and removed the vignette after a **CRAN** warning.
+- **mapSpain** now requires **giscoR** 0.2.4 or later.
 - Refactored `sysdata.rda`.
-- Now the `cache` directory is created recursively.
+- Skipped tile examples because the server sometimes failed to respond.
+- The package now creates the cache directory and any missing parent
+  directories.
+- Removed the vignette after a **CRAN** warning.
+- [`addProviderEspTiles()`](https://ropenspain.github.io/mapSpain/dev/reference/addProviderEspTiles.md)
+  now has a corrected help page with the broken link removed.
+- [`esp_dict_translate()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_dict.md)
+  fixes typos in translations
+  ([\#36](https://github.com/rOpenSpain/mapSpain/issues/36)).
 
 ## mapSpain 0.2.2
 
 CRAN release: 2021-04-17
 
 - Migrated examples, vignettes and README to **tmap**.
-- Added vignette to the package.
+- Added a package vignette.
 - [`esp_dict_region_code()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_dict.md)
   works with mixed casing, for example
   `esp_dict_region_code("aLbacEte", destination = "cpro")`.
@@ -319,7 +320,7 @@ CRAN release: 2021-04-17
 
 CRAN release: 2021-03-19
 
-- Fixed a documentation typo: `cache_dir` must be set as
+- Corrected the documented cache setting to
   `options(mapSpain_cache_dir = "path/to/dir")`.
 
 ## mapSpain 0.2.0
@@ -328,41 +329,42 @@ CRAN release: 2021-02-25
 
 - Fixed DOI <https://doi.org/10.5281/zenodo.4318024>.
 - Ported documentation to **roxygen2**.
-- Included CartoBase ANE (Atlas Nacional de España) data:
-  <https://github.com/rOpenSpain/mapSpain/tree/sianedata>, with
+- Suppressed warnings from **rgdal**.
+- Added [CartoBase ANE
+  data](https://github.com/rOpenSpain/mapSpain/tree/sianedata) from the
+  Atlas Nacional de España. Use
+  [`esp_get_capimun()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_capimun.md),
+  [`esp_get_ccaa_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_ccaa_siane.md),
+  [`esp_get_hydrobasin()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_hydrobasin.md),
+  [`esp_get_hypsobath()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_hypsobath.md),
   [`esp_get_munic_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_munic_siane.md),
   [`esp_get_prov_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_prov_siane.md),
-  [`esp_get_ccaa_siane()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_ccaa_siane.md),
-  [`esp_get_hypsobath()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_hypsobath.md),
-  [`esp_get_rivers()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_landwater.md),
-  [`esp_get_hydrobasin()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_hydrobasin.md),
-  [`esp_get_capimun()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_capimun.md),
-  [`esp_get_roads()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_roads.md)
+  [`esp_get_railway()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_railway.md),
+  [`esp_get_rivers()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_landwater.md)
   and
-  [`esp_get_railway()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_railway.md).
-- Muted warnings from **rgdal**.
+  [`esp_get_roads()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_roads.md).
 
 ## mapSpain 0.1.2
 
 CRAN release: 2021-01-05
 
 - Fixed a warning when **sf** was not loaded first.
-- Added more years to
-  [`esp_get_munic()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_munic.md).
-- Created new grids with `geogrid::calculate_grid()`.
-- Moved to rOpenSpain organization.
+- Moved the package to the rOpenSpain organization.
 - [`esp_get_can_box()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_can_box.md)
   gains a new `poly` option.
+- [`esp_get_munic()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_munic.md)
+  now covers additional years.
+- `geogrid::calculate_grid()` now generates grid maps.
 
 ## mapSpain 0.1.1
 
 CRAN release: 2020-11-30
 
-- Fixed **CRAN** submission.
-- Added
-  [`esp_get_grid_prov()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
+- Fixed the **CRAN** submission.
+- [`esp_get_grid_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
   and
-  [`esp_get_grid_ccaa()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md).
+  [`esp_get_grid_prov()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_gridmap.md)
+  now provide grid maps.
 
 ## mapSpain 0.1.0
 

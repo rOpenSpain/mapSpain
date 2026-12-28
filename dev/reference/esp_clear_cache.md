@@ -1,14 +1,13 @@
 # Clear your [mapSpain](https://CRAN.R-project.org/package=mapSpain) cache directory
 
-**Use this function with caution.** It clears your cached data and
-configuration, specifically:
+**Use this function with caution.** By default, `esp_clear_cache()`
+deletes the active cache directory and all its contents. Set
+`cached_data = FALSE` to keep the files. Set `config = TRUE` to also
+delete the saved configuration in
+`tools::R_user_dir("mapSpain", "config")`.
 
-- Deletes the [mapSpain](https://CRAN.R-project.org/package=mapSpain)
-  configuration directory (`tools::R_user_dir("mapSpain", "config")`).
-
-- Deletes the `cache_dir` directory and its contents.
-
-- Clears the value stored in `Sys.getenv("MAPSPAIN_CACHE_DIR")`.
+The function always sets `MAPSPAIN_CACHE_DIR` to an empty string in the
+current session.
 
 ## Usage
 
@@ -35,12 +34,6 @@ esp_clear_cache(config = FALSE, cached_data = TRUE, verbose = FALSE)
 
 Invisible `NULL`. This function is called for its side effects.
 
-## Details
-
-This is an aggressive function intended to reset your installation as if
-you had never installed or used
-[mapSpain](https://CRAN.R-project.org/package=mapSpain).
-
 ## See also
 
 [`tools::R_user_dir()`](https://rdrr.io/r/tools/userdir.html).
@@ -55,7 +48,7 @@ Cache management utilities:
 # Do not run this. It would modify your current state.
 # \dontrun{
 my_cache <- esp_detect_cache_dir()
-#> ℹ Cache directory: /tmp/RtmpirrBWp/mapSpain.
+#> ℹ Cache directory: /tmp/RtmpYtCHGJ/mapSpain.
 
 # Set an example cache.
 ex <- file.path(tempdir(), "example", "cache")
@@ -63,13 +56,13 @@ esp_set_cache_dir(ex, verbose = FALSE)
 
 # Restore the initial cache.
 esp_clear_cache(verbose = TRUE)
-#> ✔ mapSpain data deleted from /tmp/RtmpirrBWp/example/cache ("0 bytes").
+#> ✔ mapSpain data deleted from /tmp/RtmpYtCHGJ/example/cache ("0 bytes").
 
 esp_set_cache_dir(my_cache)
-#> ℹ mapSpain cache directory is /tmp/RtmpirrBWp/mapSpain.
+#> ℹ mapSpain cache directory is /tmp/RtmpYtCHGJ/mapSpain.
 #> ℹ To save `cache_dir` for future sessions, run this function with `install` set to `TRUE`.
 identical(my_cache, esp_detect_cache_dir())
-#> ℹ Cache directory: /tmp/RtmpirrBWp/mapSpain.
+#> ℹ Cache directory: /tmp/RtmpYtCHGJ/mapSpain.
 #> [1] TRUE
 # }
 ```

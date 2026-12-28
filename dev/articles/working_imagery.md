@@ -36,7 +36,7 @@ lgn_borders <- esp_get_munic_siane(
   cache_dir = "./maps_spain/"
 )
 
-# Convert to Mercator (EPSG:3857), a common choice when working with tiles.
+# Reproject to Web Mercator (EPSG:3857) for the tile layer.
 lgn_borders <- st_transform(lgn_borders, 3857)
 
 tile_lgn <- esp_get_tiles(
@@ -359,7 +359,7 @@ leaflet(elementId = "SpainDemo", width = "100%", height = "60vh") |>
 
 ## Available providers
 
-The `esp_tiles_providers` list contains metadata for the tile providers
-used by the functions above. It includes all arguments required to
-reproduce each API request. The table below shows the static URL for
-each provider:
+`esp_tiles_providers` lists the built-in providers and their settings.
+The table below shows each provider’s URL template.
+[`esp_get_tiles()`](https://ropenspain.github.io/mapSpain/dev/reference/esp_get_tiles.md)
+fills in the bounding box or tile coordinates for the requested area.
