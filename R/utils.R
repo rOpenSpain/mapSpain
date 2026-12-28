@@ -6,10 +6,7 @@
 #' @param verbose Logical. Whether to print the message.
 #' @param ... Character strings to be combined into the message.
 #'
-#' @return
-#' Invisibly returns `NULL`. Prints messages to the console if `verbose` is
-#' `TRUE`.
-#'
+#' @return Invisible `NULL`.
 #' @noRd
 make_msg <- function(type = "generic", verbose, ...) {
   if (!verbose) {
@@ -30,6 +27,13 @@ make_msg <- function(type = "generic", verbose, ...) {
   invisible()
 }
 
+#' Format a list without a serial comma
+#'
+#' @param x Values to display.
+#' @param last Conjunction before the final item.
+#'
+#' @return A vector formatted for use in a \CRANpkg{cli} message.
+#' @noRd
 cli_vec_no_oxford <- function(x, last = "and") {
   last_sep <- paste0(" ", last, " ")
   cli::cli_vec(x, style = list("vec-sep2" = last_sep, "vec-last" = last_sep))
@@ -41,9 +45,7 @@ cli_vec_no_oxford <- function(x, last = "and") {
 #' @param choices The possible choices for the argument.
 #' @param call The execution environment to use in error messages.
 #'
-#' @return
-#' The matched argument.
-#'
+#' @return The matched choice.
 #' @noRd
 match_arg_pretty <- function(arg, choices, call = parent.frame()) {
   arg_name <- as.character(substitute(arg)) # nolint
@@ -97,11 +99,9 @@ match_arg_pretty <- function(arg, choices, call = parent.frame()) {
 
 #' Row-bind data frames filling missing columns with `NA`
 #'
-#' @param a_list A list of data frames or lists to row bind.
-#' @return
-#' A [data.frame][base::data.frame] or [`sf`][sf::st_sf] object resulting from
-#' row binding the inputs.
+#' @param a_list A list of data frames or lists to combine by row.
 #'
+#' @return The combined rows or `NULL` if there are no non-null inputs.
 #' @noRd
 rbind_fill <- function(a_list) {
   # Drop NULL entries.
@@ -124,6 +124,13 @@ rbind_fill <- function(a_list) {
   binded
 }
 
+#' Select SIANE features valid on a reference date
+#'
+#' @param data_sf SIANE features with start and end dates.
+#' @param year Date or year. A year denotes December 31.
+#'
+#' @return Rows whose validity interval includes the date.
+#' @noRd
 siane_filter_year <- function(data_sf, year = Sys.Date()) {
   mindate <- min(data_sf$fecha_alta)
   maxdate <- Sys.Date() + 1
@@ -163,6 +170,12 @@ siane_filter_year <- function(data_sf, year = Sys.Date()) {
 
   df
 }
+#' Treat missing or empty input as an absent filter
+#'
+#' @param x Value to check.
+#'
+#' @return The original input or `NULL` if every element is missing or empty.
+#' @noRd
 ensure_null <- function(x) {
   x_init <- x
   x <- as.vector(x)
@@ -176,6 +189,13 @@ ensure_null <- function(x) {
   x_init
 }
 
+#' Check that the caller supplied an argument
+#'
+#' @param arg Argument to check.
+#' @param call Calling environment for error messages.
+#'
+#' @return The supplied value. A missing argument raises an error.
+#' @noRd
 validate_non_empty_arg <- function(arg, call = parent.frame(1)) {
   arg_name <- as.character(substitute(arg)) # nolint
 
@@ -186,6 +206,14 @@ validate_non_empty_arg <- function(arg, call = parent.frame(1)) {
   arg
 }
 
+#' Match an EPSG code against supported projections
+#'
+#' @param epsg Requested EPSG code.
+#' @param choices Supported EPSG codes.
+#' @param call Calling environment for error messages.
+#'
+#' @return The matched EPSG code as a character string.
+#' @noRd
 validate_epsg <- function(
   epsg,
   choices = c("4326", "4258", "3035", "3857"),
@@ -194,10 +222,25 @@ validate_epsg <- function(
   match_arg_pretty(epsg, choices, call = call)
 }
 
+#' Check whether the Canary Islands should be displaced
+#'
+#' @param moveCAN Displacement flag or coordinate pair.
+#'
+#' @return `TRUE` for `TRUE` or a vector of length two or more, otherwise
+#'   `FALSE`.
+#' @noRd
 is_moving_can <- function(moveCAN) {
   isTRUE(moveCAN) | length(moveCAN) > 1
 }
 
+#' Join SIANE field values to their descriptions
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param field Field identifier in the SIANE value dictionary.
+#' @param names Names for the join key and description columns.
+#'
+#' @return All input rows with matching descriptions.
+#' @noRd
 merge_db_value_desc <- function(data_sf, field, names) {
   values <- db_valores[db_valores$campo == field, 2:3]
   names(values) <- names
@@ -205,18 +248,40 @@ merge_db_value_desc <- function(data_sf, field, names) {
   merge(data_sf, values, all.x = TRUE)
 }
 
+#' Warn when a spatial query returns no features
+#'
+#' @param data_sf Empty `sf` result.
+#' @param warning Warning text to display before the return message.
+#' @param .envir Environment for interpolating the warning.
+#'
+#' @return The supplied empty object.
+#' @noRd
 return_empty_sf <- function(data_sf, warning, .envir = parent.frame()) {
   cli::cli_warn(
-    c(warning, i = "Returning empty {.cls sf} object."),
+    c(warning, i = "Returning an empty {.cls sf} object."),
     .envir = .envir
   )
   data_sf
 }
 
+#' Report an empty result for a name filter
+#'
+#' @param data_sf Empty `sf` result.
+#' @param name Name or pattern used in the filter.
+#'
+#' @return The supplied empty object after a warning.
+#' @noRd
 return_empty_name_sf <- function(data_sf, name) {
   return_empty_sf(data_sf, "No results for {.arg name} = {.str {name}}.")
 }
 
+#' Report an empty result for combined filters
+#'
+#' @param data_sf Empty `sf` result.
+#' @param arg Name of the argument combined with `region`.
+#'
+#' @return The supplied empty object after a warning.
+#' @noRd
 return_empty_combination_sf <- function(data_sf, arg) {
   return_empty_sf(
     data_sf,
@@ -227,6 +292,13 @@ return_empty_combination_sf <- function(data_sf, arg) {
   )
 }
 
+#' Warn about unmatched Spanish region codes
+#'
+#' @param code_type Coding scheme or administrative level.
+#' @param values Unmatched input values.
+#'
+#' @return The warning condition, invisibly.
+#' @noRd
 warn_no_spanish_codes <- function(code_type, values) {
   values <- cli_vec_no_oxford(values)
   cli::cli_warn(
@@ -234,6 +306,14 @@ warn_no_spanish_codes <- function(code_type, values) {
   )
 }
 
+#' Stop when no Spanish region codes match
+#'
+#' @param code_type Coding scheme or administrative level.
+#' @param values Unmatched input values.
+#' @param call Calling environment for error messages.
+#'
+#' @return This function always raises an error.
+#' @noRd
 abort_no_spanish_codes <- function(code_type, values, call = parent.frame()) {
   values <- cli_vec_no_oxford(values)
   cli::cli_abort(
@@ -242,6 +322,13 @@ abort_no_spanish_codes <- function(code_type, values, call = parent.frame()) {
   )
 }
 
+#' Warn about dictionary entries without a match
+#'
+#' @param values Unmatched values.
+#' @param destination Optional target coding scheme.
+#'
+#' @return Invisible `NULL`.
+#' @noRd
 warn_no_match <- function(values, destination = NULL) {
   values <- cli_vec_no_oxford(values)
   if (is.null(destination)) {
@@ -256,11 +343,19 @@ warn_no_match <- function(values, destination = NULL) {
   invisible()
 }
 
+#' Report a failed request and return `NULL`
+#'
+#' @return `NULL` after printing a status message.
+#' @noRd
 alert_return_null <- function() {
   cli::cli_alert("Returning {.code NULL}.")
   NULL
 }
 
+#' Show the link for reporting a possible bug
+#'
+#' @return The result of [cli::cli_alert_info()].
+#' @noRd
 alert_open_issue <- function() {
   cli::cli_alert_info(paste0(
     "If you think this is a bug, please consider opening an issue at ",

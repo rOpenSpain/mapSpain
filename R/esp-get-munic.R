@@ -193,7 +193,11 @@ esp_get_munic <- function(
   data_sf
 }
 
-#' Wrapper for mocking
+#' Wrap [giscoR::gisco_get_lau()] for testing
+#'
+#' @param ... Arguments passed to [giscoR::gisco_get_lau()].
+#'
+#' @return The result of [giscoR::gisco_get_lau()].
 #' @noRd
 giscor_get_lau <- function(...) {
   giscoR::gisco_get_lau(...)

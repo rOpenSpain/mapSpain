@@ -39,9 +39,9 @@ maps, each region is represented equally, reducing this bias.
 You can use and mix names, ISO codes, \code{"codauto"} or \code{"cpro"} codes (see
 \link{esp_codelist}) and NUTS codes of different levels.
 
-When using a code corresponding to a higher level (for example,
-\code{esp_get_prov("Andalucia")}), all the corresponding units of that level are
-provided (in this case, all the provinces of Andalusia).
+To select all provinces in an Autonomous Community, pass its name or code
+to \code{\link[=esp_get_grid_prov]{esp_get_grid_prov()}} or \code{\link[=esp_get_hex_prov]{esp_get_hex_prov()}}. For example,
+\code{esp_get_grid_prov("Andalucia")} returns all provinces of Andalusia.
 
 Results are provided in \strong{EPSG:4258}. Use \code{\link[sf:st_transform]{sf::st_transform()}}
 to change the projection.

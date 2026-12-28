@@ -37,28 +37,27 @@ esp_get_tiles(
 \code{\link[=esp_make_provider]{esp_make_provider()}} and examples.
 }}
 
-\item{zoom}{Character string or number. Only valid for WMTS providers, zoom
-level to be downloaded. If \code{NULL}, it is determined automatically. If set,
-it overrides \code{zoommin}. For a single \code{\link[sf:st_sf]{sf}} \code{POINT} with
-\code{zoom = NULL}, the function sets a zoom level of 18. See \strong{Details}.}
+\item{zoom}{WMTS zoom level as a number or string. If \code{NULL}, the function
+selects a zoom level automatically. For a single \code{POINT}, the default is
+\code{18}. An explicit zoom level overrides \code{zoommin}. See \strong{Details}.}
 
-\item{zoommin}{Character string or number. Delta on default \code{zoom}.
-The default value is designed to download fewer tiles than you probably
-want. Use \code{1} or \code{2} to increase the resolution.}
+\item{zoommin}{Offset added to the automatic zoom level for WMTS requests.
+Set to \code{1} or \code{2} to increase the resolution.}
 
-\item{crop}{Logical. If \code{TRUE}, crop results to the specified \code{x} extent. If
-\code{x} is an \code{\link[sf:st_sf]{sf}} object with one \code{POINT}, \code{crop} is set to
-\code{FALSE}. See \code{\link[terra:crop]{terra::crop()}}.}
+\item{crop}{Logical. If \code{TRUE}, crop the result to the expanded bounding box
+of \code{x}. A single \code{POINT} disables cropping. See \code{\link[terra:crop]{terra::crop()}}.}
 
-\item{res}{Character string or number. Only valid for WMS providers.
-Resolution (in pixels) of the final tile.}
+\item{res}{Number or character string. Width and height of the requested
+WMS image in pixels.}
 
-\item{bbox_expand}{Number. Expansion percentage of the bounding box of \code{x}.}
+\item{bbox_expand}{Fraction by which to increase the width and height of the
+bounding box. The default \code{0.05} adds 5\% to each dimension. For WMS, the
+function first makes the box square using the longer side.}
 
 \item{transparent}{Logical. Whether to use a transparent background, if
 supported.}
 
-\item{mask}{Logical. \code{TRUE} to mask the result to \code{x}. See \code{\link[terra:mask]{terra::mask()}}.}
+\item{mask}{Logical. If \code{TRUE}, mask pixels outside \code{x}. See \code{\link[terra:mask]{terra::mask()}}.}
 
 \item{update_cache}{Logical. If \code{TRUE}, refreshes the cached file and forces
 a new download. Defaults to \code{FALSE}.}
@@ -102,7 +101,7 @@ Zoom levels are described on the
 
 For a complete list of providers, see \link{esp_tiles_providers}.
 
-Most WMS/WMTS providers provide tiles on
+Most WMS and WMTS providers serve tiles in
 \href{https://epsg.io/3857}{\code{"EPSG:3857"}}. If the tile looks deformed, try
 projecting \code{x} first:
 

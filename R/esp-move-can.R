@@ -119,7 +119,13 @@ esp_move_can <- function(x, moveCAN = TRUE) {
   x_out
 }
 
-# Internal helper.
+#' Displace only features in the Canary Islands
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param moveCAN Logical flag or longitude and latitude adjustment in degrees.
+#'
+#' @return The input with the selected geometries repositioned.
+#' @noRd
 move_can <- function(data_sf, moveCAN = TRUE) {
   if (isFALSE(moveCAN)) {
     return(data_sf)

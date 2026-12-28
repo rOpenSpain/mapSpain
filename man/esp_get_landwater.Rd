@@ -79,12 +79,12 @@ messages.}
 Ignored. Resolution \code{3} (the most detailed) will always be provided.}
 
 \item{spatialtype}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} character string.
-Use \code{\link[=esp_get_wetlands]{esp_get_wetlands()}} instead of \code{"spatialtype"} for wetlands.}
+To retrieve wetlands, use \code{\link[=esp_get_wetlands]{esp_get_wetlands()}} instead of setting
+\code{spatialtype = "area"}.}
 
-\item{moveCAN}{A logical \code{TRUE/FALSE} or a vector of coordinates
-\code{c(lat, lon)}. It places the Canary Islands close to Spain's mainland.
-Initial position can be adjusted using the vector of coordinates. See
-\strong{Displacing the Canary Islands} in \code{\link[=esp_move_can]{esp_move_can()}}.}
+\item{moveCAN}{Controls the displacement of the Canary Islands for
+\code{\link[=esp_get_rivers]{esp_get_rivers()}}. See \code{\link[=esp_move_can]{esp_move_can()}} for details.
+\code{\link[=esp_get_wetlands]{esp_get_wetlands()}} ignores this argument.}
 
 \item{name}{Character string or \code{\link[base:grep]{regex}} expression. Name of
 the elements to extract.}

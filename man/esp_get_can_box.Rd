@@ -22,10 +22,10 @@ esp_get_can_provinces(moveCAN = TRUE, epsg = "4258")
 \item{style}{Character string. One of \code{"right"}, \code{"left"}, \code{"box"} or
 \code{"poly"}. Default is \code{"right"}, see \strong{Details}.}
 
-\item{moveCAN}{A logical \code{TRUE/FALSE} or a vector of coordinates
-\code{c(lat, lon)}. It places the Canary Islands close to Spain's mainland.
-Initial position can be adjusted using the vector of coordinates. See
-\strong{Displacing the Canary Islands} in \code{\link[=esp_move_can]{esp_move_can()}}.}
+\item{moveCAN}{Use \code{TRUE} to move the Canary Islands closer to mainland Spain
+or \code{FALSE} to keep their original coordinates. To adjust the default
+displacement, supply \code{c(lon, lat)} in degrees. For example, \code{c(13, 0)}
+moves the islands farther east. See \code{\link[=esp_move_can]{esp_move_can()}}.}
 
 \item{epsg}{Character string or number. Projection of the map: 4-digit
 \href{https://epsg.io/}{EPSG code}. One of:
@@ -37,14 +37,14 @@ Initial position can be adjusted using the vector of coordinates. See
 }}
 }
 \value{
-An \code{\link[sf:st_sf]{sf}} object: a \code{POLYGON} (when \code{style = "poly"}) or a
-\code{LINESTRING} (other styles).
+Both functions return an \code{\link[sf:st_sfc]{sfc}} object. \code{\link[=esp_get_can_box]{esp_get_can_box()}}
+returns a \code{POLYGON} for \code{style = "poly"} and a \code{LINESTRING} for other styles.
+\code{\link[=esp_get_can_provinces]{esp_get_can_provinces()}} returns a \code{LINESTRING}.
 }
 \description{
-Create an \code{\link[sf:st_sf]{sf}} \code{POLYGON} or \code{LINESTRING} that can mark or
-frame the Canary Islands when they are displayed as an inset on maps of
-Spain. This object is useful together with \code{\link[=esp_move_can]{esp_move_can()}} and the
-\code{moveCAN} arguments available in other \CRANpkg{mapSpain} getters.
+Draw a box or an outline around the Canary Islands in an inset map of Spain.
+Use \code{\link[=esp_move_can]{esp_move_can()}} or the \code{moveCAN} argument in other functions to move
+the islands into the inset.
 
 \code{esp_get_can_provinces()} returns a small \code{LINESTRING} used to mark the
 separator between the two provinces of the Canary Islands. This helper is
@@ -54,7 +54,7 @@ intended for cartographic use when composing inset maps of Spain.
 The \code{style} parameter controls the geometry returned:
 \itemize{
 \item \code{"box"}: a rectangular boundary returned as a \code{LINESTRING}.
-\item \code{"poly"}: a slightly expanded rectangle returned as a filled \code{POLYGON}.
+\item \code{"poly"}: a slightly expanded rectangle returned as a \code{POLYGON}.
 \item \code{"left"} / \code{"right"}: decorative \code{LINESTRING} variants that follow
 the western or eastern side of the islands, respectively.
 }

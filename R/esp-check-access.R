@@ -1,10 +1,11 @@
 #' Check access to SIANE data resources
 #'
 #' @description
-#' Check whether \R has access to resources at
-#' <https://github.com/rOpenSpain/mapSpain/tree/sianedata>.
+#' Check access to a sample SIANE file. The function skips the request when
+#' offline or when the session is treated as a CRAN check.
 #'
-#' @return Logical scalar, `TRUE` if accessible and `FALSE` otherwise.
+#' @return `TRUE` if the request succeeds or `FALSE` if it is skipped or the
+#'   server returns an HTTP error.
 #'
 #' @seealso [giscoR::gisco_check_access()].
 #'
@@ -38,8 +39,10 @@ esp_check_access <- function() {
   }
 }
 
-#' Check whether the package is running on CRAN
-#' @return Logical scalar, `TRUE` if running on CRAN and `FALSE` otherwise.
+#' Decide whether to skip network requests during checks
+#'
+#' @return A logical value based on `NOT_CRAN` or, if unset, session
+#'   interactivity.
 #' @noRd
 on_cran <- function() {
   env <- Sys.getenv("NOT_CRAN")
@@ -50,10 +53,18 @@ on_cran <- function() {
   }
 }
 
+#' Check connectivity before requesting SIANE data
+#'
+#' @return A logical value from [httr2::is_online()].
+#' @noRd
 is_httr2_online <- function() {
   httr2::is_online()
 }
 
+#' Get the base URL for the SIANE access check
+#'
+#' @return The URL of the SIANE data branch.
+#' @noRd
 api_entry_for_checks <- function() {
   "https://github.com/rOpenSpain/mapSpain/raw/sianedata/"
 }

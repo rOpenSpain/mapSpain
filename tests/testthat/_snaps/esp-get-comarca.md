@@ -21,5 +21,5 @@
     Condition
       Warning:
       The selected `region`, `comarca` or filter combination does not return any results.
-      i Returning empty <sf> object.
+      i Returning an empty <sf> object.
 

@@ -5,7 +5,7 @@
     Condition
       Warning:
       No results for `name` = "NIDNIFOMDF".
-      i Returning empty <sf> object.
+      i Returning an empty <sf> object.
 
 ---
 
@@ -14,7 +14,7 @@
     Condition
       Warning:
       No results for `name` = "NIDNIFOMDF".
-      i Returning empty <sf> object.
+      i Returning an empty <sf> object.
 
 # esp_get_rivers() redirects deprecated options
 

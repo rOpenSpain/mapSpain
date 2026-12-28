@@ -63,10 +63,10 @@ a new download. Defaults to \code{FALSE}.}
 \item{verbose}{A logical value indicating whether to display informational
 messages.}
 
-\item{moveCAN}{A logical \code{TRUE/FALSE} or a vector of coordinates
-\code{c(lat, lon)}. It places the Canary Islands close to Spain's mainland.
-Initial position can be adjusted using the vector of coordinates. See
-\strong{Displacing the Canary Islands} in \code{\link[=esp_move_can]{esp_move_can()}}.}
+\item{moveCAN}{Use \code{TRUE} to move the Canary Islands closer to mainland Spain
+or \code{FALSE} to keep their original coordinates. To adjust the default
+displacement, supply \code{c(lon, lat)} in degrees. For example, \code{c(13, 0)}
+moves the islands farther east. See \code{\link[=esp_move_can]{esp_move_can()}}.}
 }
 \value{
 An \code{\link[sf:st_sf]{sf}} object.

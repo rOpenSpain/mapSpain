@@ -1,3 +1,10 @@
+#' Validate a built-in or custom tile provider
+#'
+#' @param type Provider name or custom provider list.
+#' @param call Calling environment for error messages.
+#'
+#' @return A list of provider settings for static maps.
+#' @noRd
 validate_provider <- function(type = "PNOA", call = parent.frame()) {
   if (!any(is.list(type), is.character(type))) {
     cli::cli_abort(
@@ -53,6 +60,13 @@ validate_provider <- function(type = "PNOA", call = parent.frame()) {
   db_prov
 }
 
+#' Parse service parameters from a custom provider URL
+#'
+#' @param type Custom provider list with `id` and `q`.
+#'
+#' @return A provider list with query parameters in separate fields when
+#'   applicable.
+#' @noRd
 provider_to_list <- function(type) {
   id <- type$id
 
@@ -96,6 +110,12 @@ provider_to_list <- function(type) {
   urlsplit
 }
 
+#' Identify the map service from provider settings
+#'
+#' @param prov_list Provider settings for static maps.
+#'
+#' @return The service name in uppercase, defaulting to `"WMTS"`.
+#' @noRd
 guess_provider_type <- function(prov_list) {
   serv <- unlist(prov_list[tolower(names(prov_list)) == "service"])
 
@@ -110,6 +130,12 @@ guess_provider_type <- function(prov_list) {
   toupper(serv)
 }
 
+#' Determine the coordinate system for a tile request
+#'
+#' @param prov_list Provider settings for static maps.
+#'
+#' @return A CRS string, defaulting to `"EPSG:3857"`.
+#' @noRd
 get_tile_crs <- function(prov_list) {
   # Get the tile CRS.
   crs <- unlist(prov_list[
@@ -129,6 +155,13 @@ get_tile_crs <- function(prov_list) {
   crs
 }
 
+#' Apply request options and update the provider cache key
+#'
+#' @param prov_list Provider settings for static maps.
+#' @param options Named list of provider overrides.
+#'
+#' @return A provider list with the requested overrides.
+#' @noRd
 modify_provider_list <- function(prov_list, options = NULL) {
   options <- ensure_null(options)
   if (is.null(options)) {
@@ -169,6 +202,12 @@ modify_provider_list <- function(prov_list, options = NULL) {
   prov_list
 }
 
+#' Infer the tile extension from the format or URL
+#'
+#' @param prov_list Provider settings for static maps.
+#'
+#' @return The file extension without a leading period.
+#' @noRd
 get_tile_ext <- function(prov_list) {
   # Handle MapBox as a special case.
   if (grepl("mapbox", prov_list$q, fixed = TRUE)) {
@@ -193,6 +232,15 @@ get_tile_ext <- function(prov_list) {
 
   ext
 }
+
+#' Expand the request extent around its center
+#'
+#' @param geom Input [`sfc`][sf::st_sfc] geometry.
+#' @param bbox_expand Fraction to add to each dimension.
+#' @param prov_type Service type, either `WMS` or `WMTS`.
+#'
+#' @return An [`sfc`][sf::st_sfc] rectangle, square for WMS requests.
+#' @noRd
 get_tile_bbox <- function(geom, bbox_expand = 0.05, prov_type = "WMS") {
   bbox <- as.double(sf::st_bbox(geom))
 

@@ -36,12 +36,17 @@ a new download. Defaults to \code{FALSE}.}
 messages.}
 }
 \value{
-An \code{\link[sf:st_sf]{sf}} \code{POLYGON} object.
+This function always raises an error.
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#defunct}{\figure{lifecycle-defunct.svg}{options: alt='[Defunct]'}}}{\strong{[Defunct]}}
 
 This function is defunct because the source file is no longer available.
+}
+\examples{
+# Show the error message for the discontinued grid.
+tryCatch(esp_get_grid_EEA(), error = conditionMessage)
+
 }
 \concept{deprecated functions}
 \keyword{internal}

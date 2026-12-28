@@ -40,9 +40,10 @@ esp_get_countries_siane(
 )
 }
 \arguments{
-\item{year}{Character string or number. Release year. It must use format
-\code{YYYY} (assuming end of year) or \code{YYYY-MM-DD}. Historical information
-starts as of 2005.}
+\item{year}{Reference date for selecting boundaries. Supply a \code{Date}, a
+string in \code{YYYY-MM-DD} format or a four-digit year to select December 31
+of that year. Use \code{Sys.Date()} (the default) for today's boundaries.
+Historical data start in 2005.}
 
 \item{epsg}{Character string or number. Projection of the map: 4-digit
 \href{https://epsg.io/}{EPSG code}. One of:

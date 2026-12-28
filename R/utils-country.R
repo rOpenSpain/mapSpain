@@ -5,8 +5,7 @@
 #' @param out Output code.
 #' @param call The execution environment to use in error messages.
 #'
-#' @return A character vector with converted country names or codes.
-#'
+#' @return Matched country codes or `NULL` for empty input.
 #' @noRd
 convert_country_code <- function(names, out = "iso3c", call = parent.frame()) {
   names[tolower(names) == "antartica"] <- "Antarctica"

@@ -39,15 +39,15 @@ for the corresponding input value.
 }
 \description{
 Convert Spanish subdivision names or identifiers among coding schemes such
-as NUTS, ISO2 and province codes. The function can also return
+as NUTS, ISO 3166-2 and province codes. The function can also return
 human-readable names.
 }
 \details{
 This function uses internal dictionaries together with \CRANpkg{countrycode}
-to map between schemes. When \verb{origin == destination == "text"} the input is
-returned unchanged. Mixing names from different administrative levels, for
-example Autonomous Community or City and province, may produce \code{NA} values
-for some entries.
+to map between schemes. When \code{origin} and \code{destination} are both \code{"text"},
+the function returns normalized names. For example, \code{"Ciudad de Ceuta"}
+becomes \code{"Ceuta"}. Mixing names from different administrative levels, such
+as a province and an Autonomous Community, may produce \code{NA} values.
 }
 \examples{
 vals <- c("Errioxa", "Coruna", "Gerona", "Madrid")
@@ -57,7 +57,7 @@ esp_dict_region_code(vals, destination = "nuts")
 esp_dict_region_code(vals, destination = "cpro")
 esp_dict_region_code(vals, destination = "iso2")
 
-# From ISO2 to other codes.
+# Convert ISO 3166-2 subdivision codes to other codes.
 
 iso2vals <- c("ES-M", "ES-S", "ES-SG")
 esp_dict_region_code(iso2vals, origin = "iso2")

@@ -8,11 +8,12 @@
 esp_check_access()
 }
 \value{
-Logical scalar, \code{TRUE} if accessible and \code{FALSE} otherwise.
+\code{TRUE} if the request succeeds or \code{FALSE} if it is skipped or the
+server returns an HTTP error.
 }
 \description{
-Check whether \R has access to resources at
-\url{https://github.com/rOpenSpain/mapSpain/tree/sianedata}.
+Check access to a sample SIANE file. The function skips the request when
+offline or when the session is treated as a CRAN check.
 }
 \examples{
 

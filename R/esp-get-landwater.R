@@ -11,7 +11,11 @@
 #' @param resolution `r lifecycle::badge("deprecated")` character string.
 #'   Ignored. Resolution `3` (the most detailed) will always be provided.
 #' @param spatialtype `r lifecycle::badge("deprecated")` character string.
-#'   Use [esp_get_wetlands()] instead of `"spatialtype"` for wetlands.
+#'   To retrieve wetlands, use [esp_get_wetlands()] instead of setting
+#'   `spatialtype = "area"`.
+#' @param moveCAN Controls the displacement of the Canary Islands for
+#'   [esp_get_rivers()]. See [esp_move_can()] for details.
+#'   [esp_get_wetlands()] ignores this argument.
 #' @param name Character string or [`regex`][base::grep()] expression. Name of
 #'   the elements to extract.
 #' @inheritParams esp_get_ccaa_siane
@@ -229,7 +233,12 @@ esp_get_wetlands <- function(
   data_sf
 }
 
-#' Helper function to get river names
+#' Retrieve the SIANE river name lookup table
+#'
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#'
+#' @return A tibble of river names or `NULL` if the download fails.
 #' @noRd
 get_river_names <- function(update_cache = FALSE, cache_dir = NULL) {
   url <- paste0(

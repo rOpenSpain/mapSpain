@@ -1,5 +1,6 @@
-#' Generate a master table with all combinations of codes
+#' Build a lookup table for regional code conversions
 #'
+#' @return A table linking NUTS, ISO 3166-2 and INE codes.
 #' @noRd
 get_master_codes <- function() {
   # First level: NUTS 1.
@@ -65,7 +66,9 @@ get_master_codes <- function() {
   dict_codes_df
 }
 
-#' Generate a NUTS dictionary with all names
+#' Associate regional name keys with NUTS codes
+#'
+#' @return A tibble with lookup keys and codes, including island placeholders.
 #' @noRd
 get_master_nuts_nm <- function() {
   # Create base codes.
@@ -102,18 +105,34 @@ get_master_nuts_nm <- function() {
   tibble::as_tibble(basecod)
 }
 
+#' Find province codes for NUTS 3 identifiers
+#'
+#' @param nuts_id NUTS 3 codes.
+#'
+#' @return Distinct INE province codes.
+#' @noRd
 nuts_to_cpro <- function(nuts_id) {
   df <- mapSpain::esp_codelist
   df <- unique(df[, c("nuts3.code", "cpro")])
   unique(df[df$nuts3.code %in% nuts_id, ]$cpro)
 }
 
+#' Find community and city codes for NUTS 2 identifiers
+#'
+#' @param nuts_id NUTS 2 codes.
+#'
+#' @return Distinct INE community and city codes.
+#' @noRd
 nuts_to_codauto <- function(nuts_id) {
   df <- mapSpain::esp_codelist
   df <- unique(df[, c("nuts2.code", "codauto")])
   unique(df[df$nuts2.code %in% nuts_id, ]$codauto)
 }
 
+#' Collect names and codes for Autonomous Communities and Cities
+#'
+#' @return Distinct records ordered by `codauto`.
+#' @noRd
 get_ccaa_codes_df <- function() {
   getnames <- c(
     "codauto",
@@ -144,6 +163,10 @@ get_ccaa_codes_df <- function() {
   df_end
 }
 
+#' Collect province names and codes
+#'
+#' @return Distinct province records ordered by `codauto`.
+#' @noRd
 get_prov_codes_df <- function() {
   getnames <- c(
     "codauto",
@@ -174,10 +197,18 @@ get_prov_codes_df <- function() {
   df_end
 }
 
+#' Link NUTS 2 regions to their NUTS 1 parents
+#'
+#' @return A table of NUTS 2 codes with NUTS 1 codes and names.
+#' @noRd
 get_nuts1_codes_df <- function() {
   unique(mapSpain::esp_codelist[, c("nuts2.code", "nuts1.code", "nuts1.name")])
 }
 
+#' Link provinces to their NUTS regions
+#'
+#' @return A table of province codes with NUTS 1 and NUTS 2 metadata.
+#' @noRd
 get_prov_nuts_codes_df <- function() {
   unique(mapSpain::esp_codelist[, c(
     "cpro",
@@ -188,6 +219,13 @@ get_prov_nuts_codes_df <- function() {
   )])
 }
 
+#' Select features by province code
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param region Province names or codes.
+#'
+#' @return The matching rows or the full input if the filter is empty.
+#' @noRd
 filter_by_cpro_region <- function(data_sf, region) {
   region <- ensure_null(region)
   if (is.null(region)) {
@@ -198,6 +236,13 @@ filter_by_cpro_region <- function(data_sf, region) {
   data_sf[data_sf$cpro %in% nuts_to_cpro(tonuts), ]
 }
 
+#' Select features by community or city code
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param region Community or city names or codes.
+#'
+#' @return The matching rows or the full input if the filter is empty.
+#' @noRd
 filter_by_codauto_region <- function(data_sf, region) {
   region <- ensure_null(region)
   if (is.null(region)) {
@@ -208,6 +253,14 @@ filter_by_codauto_region <- function(data_sf, region) {
   data_sf[data_sf$codauto %in% nuts_to_codauto(nuts_id), ]
 }
 
+#' Match names without regard to case
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param pattern Regular expressions matched without regard to case.
+#' @param column Name of the column to search.
+#'
+#' @return Rows matching any pattern or all rows if the filter is empty.
+#' @noRd
 filter_by_name_pattern <- function(data_sf, pattern, column) {
   pattern <- ensure_null(pattern)
   if (is.null(pattern)) {
@@ -218,6 +271,17 @@ filter_by_name_pattern <- function(data_sf, pattern, column) {
   data_sf[grep(pattern, data_sf[[column]], ignore.case = TRUE), ]
 }
 
+#' Derive municipal codes and attach administrative names
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param id_col Column containing the municipality identifier.
+#' @param name_col Column containing the municipality name.
+#' @param clean_id Whether to remove nondigits from the identifier.
+#' @param validate_cpro Whether to set municipal codes to `NA` for unknown
+#'   provinces.
+#'
+#' @return The input with municipal, province and community fields.
+#' @noRd
 add_municipal_metadata <- function(
   data_sf,
   id_col,
@@ -250,6 +314,10 @@ add_municipal_metadata <- function(
   )
 }
 
+#' Look up administrative names for municipalities
+#'
+#' @return A table of province and community codes and names.
+#' @noRd
 get_municipal_admin_codes <- function() {
   unique(mapSpain::esp_codelist[, c(
     "codauto",

@@ -80,7 +80,7 @@ An \code{\link[sf:st_sf]{sf}} object.
 }
 \description{
 River basin districts are the areas of land and sea, made up of one or more
-neighbouring river basins together with their associated groundwaters and
+neighboring river basins together with their associated groundwaters and
 coastal waters.
 }
 \details{

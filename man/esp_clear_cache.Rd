@@ -21,18 +21,13 @@ messages.}
 Invisible \code{NULL}. This function is called for its side effects.
 }
 \description{
-\strong{Use this function with caution.} It clears your cached data and
-configuration, specifically:
-\itemize{
-\item Deletes the \CRANpkg{mapSpain} configuration directory
-(\code{tools::R_user_dir("mapSpain", "config")}).
-\item Deletes the \code{cache_dir} directory and its contents.
-\item Clears the value stored in \code{Sys.getenv("MAPSPAIN_CACHE_DIR")}.
-}
-}
-\details{
-This is an aggressive function intended to reset your installation as if you
-had never installed or used \CRANpkg{mapSpain}.
+\strong{Use this function with caution.} By default, \code{\link[=esp_clear_cache]{esp_clear_cache()}} deletes
+the active cache directory and all its contents. Set \code{cached_data = FALSE}
+to keep the files. Set \code{config = TRUE} to also delete the saved configuration
+in \code{tools::R_user_dir("mapSpain", "config")}.
+
+The function always sets \code{MAPSPAIN_CACHE_DIR} to an empty string in the
+current session.
 }
 \examples{
 

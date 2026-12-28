@@ -37,5 +37,5 @@
     Condition
       Warning:
       No matches for `region` "Segovia".
-      i Returning empty <sf> object.
+      i Returning an empty <sf> object.
 

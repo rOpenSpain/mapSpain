@@ -38,7 +38,7 @@
 #'
 #' For a complete list of providers, see [esp_tiles_providers].
 #'
-#' Most WMS/WMTS providers provide tiles on
+#' Most WMS and WMTS providers serve tiles in
 #' [`"EPSG:3857"`](https://epsg.io/3857). If the tile looks deformed, try
 #' projecting `x` first:
 #'
@@ -52,22 +52,21 @@
 #'     [esp_tiles_providers]).
 #'   - A list with two named elements `id` and `q` with your own arguments. See
 #'     [esp_make_provider()] and examples.
-#' @param zoom Character string or number. Only valid for WMTS providers, zoom
-#'   level to be downloaded. If `NULL`, it is determined automatically. If set,
-#'   it overrides `zoommin`. For a single [`sf`][sf::st_sf] `POINT` with
-#'   `zoom = NULL`, the function sets a zoom level of 18. See **Details**.
-#' @param zoommin Character string or number. Delta on default `zoom`.
-#'   The default value is designed to download fewer tiles than you probably
-#'   want. Use `1` or `2` to increase the resolution.
-#' @param crop Logical. If `TRUE`, crop results to the specified `x` extent. If
-#'   `x` is an [`sf`][sf::st_sf] object with one `POINT`, `crop` is set to
-#'   `FALSE`. See [terra::crop()].
-#' @param res Character string or number. Only valid for WMS providers.
-#'   Resolution (in pixels) of the final tile.
-#' @param bbox_expand Number. Expansion percentage of the bounding box of `x`.
+#' @param zoom WMTS zoom level as a number or string. If `NULL`, the function
+#'   selects a zoom level automatically. For a single `POINT`, the default is
+#'   `18`. An explicit zoom level overrides `zoommin`. See **Details**.
+#' @param zoommin Offset added to the automatic zoom level for WMTS requests.
+#'   Set to `1` or `2` to increase the resolution.
+#' @param crop Logical. If `TRUE`, crop the result to the expanded bounding box
+#'   of `x`. A single `POINT` disables cropping. See [terra::crop()].
+#' @param res Number or character string. Width and height of the requested
+#'   WMS image in pixels.
+#' @param bbox_expand Fraction by which to increase the width and height of the
+#'   bounding box. The default `0.05` adds 5% to each dimension. For WMS, the
+#'   function first makes the box square using the longer side.
 #' @param transparent Logical. Whether to use a transparent background, if
 #'   supported.
-#' @param mask Logical. `TRUE` to mask the result to `x`. See [terra::mask()].
+#' @param mask Logical. If `TRUE`, mask pixels outside `x`. See [terra::mask()].
 #' @param options A named list containing additional options to pass to the
 #'   query.
 #'
@@ -208,6 +207,15 @@ esp_get_tiles <- function(
   )
 }
 
+#' Prepare the provider for a tile request
+#'
+#' @param type Provider name or custom provider list.
+#' @param options Named list of provider overrides.
+#' @param res Width and height of a WMS image in pixels.
+#' @param call Calling environment for error messages.
+#'
+#' @return A list with the provider settings, service type and CRS.
+#' @noRd
 prepare_tile_provider <- function(type, options, res, call = parent.frame()) {
   prov_list <- validate_provider(type, call = call)
   prov_list <- modify_provider_list(prov_list, options)
@@ -227,6 +235,13 @@ prepare_tile_provider <- function(type, options, res, call = parent.frame()) {
   )
 }
 
+#' Check the requested tile format
+#'
+#' @param ext Image file extension.
+#' @param call Calling environment for error messages.
+#'
+#' @return The extension if supported. Otherwise the function raises an error.
+#' @noRd
 validate_tile_ext <- function(ext, call = parent.frame()) {
   valid_ext <- c("png", "jpeg", "jpg", "tiff", "geotiff")
   if (ext %in% valid_ext) {
@@ -243,6 +258,16 @@ validate_tile_ext <- function(ext, call = parent.frame()) {
   )
 }
 
+#' Buffer a single point and choose its default zoom
+#'
+#' @param geom Input [`sfc`][sf::st_sfc] geometry.
+#' @param zoom Requested zoom level or `NULL` for automatic selection.
+#' @param crop Whether to crop the result.
+#' @param prov_type Service type, either `WMS` or `WMTS`.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A list with the geometry, zoom level and cropping flag.
+#' @noRd
 prepare_tile_geometry <- function(geom, zoom, crop, prov_type, verbose) {
   zoom <- ensure_null(zoom)
 
@@ -268,6 +293,20 @@ prepare_tile_geometry <- function(geom, zoom, crop, prov_type, verbose) {
   list(geom = geom, zoom = zoom, crop = crop)
 }
 
+#' Fetch an image from the selected map service
+#'
+#' @param bbox Request polygon in the provider CRS.
+#' @param prov_list Provider settings for static maps.
+#' @param prov_type Service type, either `WMS` or `WMTS`.
+#' @param zoom Requested zoom level or `NULL` for automatic selection.
+#' @param zoommin Offset added to the automatic zoom level.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A [`SpatRaster`][terra::SpatRaster-class] or `NULL` if no image was
+#'   retrieved.
+#' @noRd
 get_tile_map <- function(
   bbox,
   prov_list,
@@ -293,6 +332,20 @@ get_tile_map <- function(
   )
 }
 
+#' Project and style the downloaded imagery
+#'
+#' @param tile_map Input `SpatRaster`.
+#' @param x Spatial object defining the target CRS and mask.
+#' @param bbox Request polygon in the provider CRS.
+#' @param prov_list Provider settings for static maps.
+#' @param crop Whether to crop to the request extent.
+#' @param mask Whether to apply a mask during and after reprojection.
+#' @param transparent Whether to retain the alpha band.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A [`SpatRaster`][terra::SpatRaster-class] with named color bands in
+#'   the input CRS.
+#' @noRd
 finish_tile_map <- function(
   tile_map,
   x,
@@ -328,6 +381,12 @@ finish_tile_map <- function(
   name_tile_bands(tile_map)
 }
 
+#' Expand an indexed image into color bands
+#'
+#' @param tile_map Input `SpatRaster`.
+#'
+#' @return An RGB image with alpha or the original multilayer image.
+#' @noRd
 colorize_single_layer_tile <- function(tile_map) {
   if (all(terra::nlyr(tile_map) == 1)) {
     return(terra::colorize(tile_map, to = "rgb", alpha = TRUE))
@@ -336,6 +395,13 @@ colorize_single_layer_tile <- function(tile_map) {
   tile_map
 }
 
+#' Print the provider attribution when requested
+#'
+#' @param prov_list Provider settings for static maps.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return Invisible `NULL`.
+#' @noRd
 show_tile_attribution <- function(prov_list, verbose) {
   attrib <- ensure_null(prov_list$attribution)
   make_msg(
@@ -346,6 +412,14 @@ show_tile_attribution <- function(prov_list, verbose) {
   )
 }
 
+#' Apply the alpha mask or keep only RGB bands
+#'
+#' @param tile_map Input `SpatRaster`.
+#' @param transparent Whether to mask fully transparent pixels and retain alpha.
+#'
+#' @return A [`SpatRaster`][terra::SpatRaster-class] with the requested
+#'   transparency.
+#' @noRd
 apply_tile_transparency <- function(tile_map, transparent) {
   if (all(transparent, terra::nlyr(tile_map) == 4)) {
     tomask <- terra::subset(tile_map, 4)
@@ -359,6 +433,12 @@ apply_tile_transparency <- function(tile_map, transparent) {
   tile_map
 }
 
+#' Label the red, green, blue and optional alpha bands
+#'
+#' @param tile_map Input `SpatRaster`.
+#'
+#' @return The raster with named bands and RGB metadata.
+#' @noRd
 name_tile_bands <- function(tile_map) {
   nm <- c("red", "green", "blue", "alpha")
   nl <- seq_len(terra::nlyr(tile_map))
@@ -368,6 +448,16 @@ name_tile_bands <- function(tile_map) {
   tile_map
 }
 
+#' Request one WMS image for an extent
+#'
+#' @param bbox Request polygon in the provider CRS.
+#' @param prov_list Provider settings for static maps.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A georeferenced `SpatRaster` or `NULL` on download failure.
+#' @noRd
 get_wms_tile <- function(bbox, prov_list, update_cache, cache_dir, verbose) {
   # Prepare the provider call.
   bbox_num <- as.double(sf::st_bbox(bbox))
@@ -406,6 +496,19 @@ get_wms_tile <- function(bbox, prov_list, update_cache, cache_dir, verbose) {
   r
 }
 
+#' Merge the available WMTS tiles for an extent
+#'
+#' @param bbox Request polygon in the provider CRS.
+#' @param prov_list Provider settings for static maps.
+#' @param zoom Requested zoom level or `NULL` for automatic selection.
+#' @param zoommin Offset added to the automatic zoom level.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A [`SpatRaster`][terra::SpatRaster-class] mosaic or `NULL` if all
+#'   downloads fail.
+#' @noRd
 get_wmts_tile <- function(
   bbox,
   prov_list,
@@ -452,11 +555,27 @@ get_wmts_tile <- function(
   r_all
 }
 
+#' Get geographic bounds for a WMTS request
+#'
+#' @param bbox Request polygon in the provider CRS.
+#'
+#' @return A bounding box in EPSG:4326.
+#' @noRd
 wmts_bbox_4326 <- function(bbox) {
   bbox_4326 <- sf::st_transform(bbox, 4326)
   sf::st_bbox(bbox_4326)
 }
 
+#' Choose a zoom level and enforce the provider minimum
+#'
+#' @param bbox_4326 Geographic bounding box in EPSG:4326.
+#' @param prov_list Provider settings for static maps.
+#' @param zoom Requested zoom level or `NULL` for automatic selection.
+#' @param zoommin Offset added to the automatic zoom level.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return The selected zoom level.
+#' @noRd
 resolve_wmts_zoom <- function(bbox_4326, prov_list, zoom, zoommin, verbose) {
   zoom <- ensure_null(as.numeric(zoom))
   zoommin <- ensure_null(as.numeric(zoommin))
@@ -490,6 +609,12 @@ resolve_wmts_zoom <- function(bbox_4326, prov_list, zoom, zoommin, verbose) {
   zoom
 }
 
+#' Assemble the reusable part of a WMTS request
+#'
+#' @param prov_list Provider settings for static maps.
+#'
+#' @return A list with the URL template, extension and cache subdirectory.
+#' @noRd
 prepare_wmts_tile_query <- function(prov_list) {
   q <- prov_list$q
   remove_fields <- c("id", "q", "min_zoom", "attribution")
@@ -501,6 +626,19 @@ prepare_wmts_tile_query <- function(prov_list) {
   list(q = q, ext = get_tile_ext(prov_list), folder = prov_list$id)
 }
 
+#' Read and georeference a single WMTS tile
+#'
+#' @param tile One grid row with tile indices `x` and `y`.
+#' @param zoom Zoom level.
+#' @param tile_query URL and cache settings for the tile.
+#' @param prov_list Provider settings for static maps.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return A [`SpatRaster`][terra::SpatRaster-class] or `NULL` on download
+#'   failure.
+#' @noRd
 download_wmts_tile <- function(
   tile,
   zoom,
@@ -536,12 +674,31 @@ download_wmts_tile <- function(
   set_wmts_tile_extent_crs(r, xtile, ytile, ztile, prov_list)
 }
 
+#' Substitute tile coordinates into a URL template
+#'
+#' @param q URL template containing `{x}`, `{y}` and `{z}`.
+#' @param xtile Zero-based tile column.
+#' @param ytile Zero-based tile row.
+#' @param ztile Zoom level.
+#'
+#' @return The URL for a single tile.
+#' @noRd
 build_wmts_tile_url <- function(q, xtile, ytile, ztile) {
   q <- gsub("{x}", xtile, q, fixed = TRUE)
   q <- gsub("{y}", ytile, q, fixed = TRUE)
   gsub("{z}", ztile, q, fixed = TRUE)
 }
 
+#' Assign a WMTS tile its extent and coordinate system
+#'
+#' @param r Raster tile.
+#' @param xtile Zero-based tile column.
+#' @param ytile Zero-based tile row.
+#' @param ztile Zoom level.
+#' @param prov_list Provider settings for static maps.
+#'
+#' @return The georeferenced raster.
+#' @noRd
 set_wmts_tile_extent_crs <- function(r, xtile, ytile, ztile, prov_list) {
   ext_tile <- tile_bbox(xtile, ytile, ztile)
   ext_tile <- sf::st_as_sfc(ext_tile)

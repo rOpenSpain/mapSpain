@@ -1,9 +1,9 @@
 #' Set your \CRANpkg{mapSpain} cache directory
 #'
 #' @description
-#' This function stores your `cache_dir` path on your local machine and loads
-#' it for future sessions. Use `Sys.getenv("MAPSPAIN_CACHE_DIR")` or
-#' [esp_detect_cache_dir()] to find the cached path.
+#' Set the cache directory for the current session. Use `install = TRUE` to
+#' save the path for future sessions. To check the active directory, use
+#' [esp_detect_cache_dir()] or `Sys.getenv("MAPSPAIN_CACHE_DIR")`.
 #'
 #' @details
 #' By default, when no `cache_dir` is set, the package uses a folder inside
@@ -45,11 +45,11 @@
 #'
 #' @param cache_dir A path to a cache directory. When `NULL`, the function
 #'   stores cached files in a temporary directory (see [base::tempdir()]).
-#' @param install Logical. If `TRUE`, installs the path on your local machine
-#'   for use in future sessions. Defaults to `FALSE`. If `cache_dir` is
-#'   `FALSE`, this argument is automatically set to `FALSE`.
-#' @param overwrite Logical. If `TRUE`, overwrites an existing
-#'   `MAPSPAIN_CACHE_DIR` on your local machine.
+#' @param install Logical. Set to `TRUE` to save the path for future sessions.
+#'   Defaults to `FALSE`. If `cache_dir` is `NULL`, the function sets `install`
+#'   to `FALSE`.
+#' @param overwrite Logical. Set to `TRUE` to replace the saved cache path
+#'   when `install = TRUE`.
 #'
 #' @inheritParams esp_get_nuts
 #' @return
@@ -101,7 +101,8 @@ esp_set_cache_dir <- function(
       "info",
       verbose,
       "Using a temporary cache directory (see {.fn base::tempdir}).",
-      "Set {.arg cache_dir} to a value to store permanently."
+      "To reuse the cache, supply {.arg cache_dir}",
+      "and set {.arg install} to {.code TRUE}."
     )
 
     # Create a folder in the temporary directory.
@@ -153,17 +154,13 @@ esp_detect_cache_dir <- function() {
 #' Clear your \CRANpkg{mapSpain} cache directory
 #'
 #' @description
-#' **Use this function with caution.** It clears your cached data and
-#' configuration, specifically:
+#' **Use this function with caution.** By default, [esp_clear_cache()] deletes
+#' the active cache directory and all its contents. Set `cached_data = FALSE`
+#' to keep the files. Set `config = TRUE` to also delete the saved configuration
+#' in `tools::R_user_dir("mapSpain", "config")`.
 #'
-#' - Deletes the \CRANpkg{mapSpain} configuration directory
-#'   (`tools::R_user_dir("mapSpain", "config")`).
-#' - Deletes the `cache_dir` directory and its contents.
-#' - Clears the value stored in `Sys.getenv("MAPSPAIN_CACHE_DIR")`.
-#'
-#' @details
-#' This is an aggressive function intended to reset your installation as if you
-#' had never installed or used \CRANpkg{mapSpain}.
+#' The function always sets `MAPSPAIN_CACHE_DIR` to an empty string in the
+#' current session.
 #'
 #' @param config Logical. If `TRUE`, deletes the configuration folder of
 #'   \CRANpkg{mapSpain}.
@@ -236,9 +233,9 @@ esp_clear_cache <- function(
 
 # Internal functions ----
 
-#' Detect cache directory silently
+#' Find the active cache directory without printing its path
 #'
-#' @return Path to cache directory.
+#' @return The active directory path.
 #' @noRd
 detect_cache_dir_muted <- function() {
   migrate_cache()
@@ -261,14 +258,26 @@ detect_cache_dir_muted <- function() {
   }
 }
 
+#' Locate the package configuration directory
+#'
+#' @return The directory path for the current user.
+#' @noRd
 cache_config_dir <- function() {
   tools::R_user_dir("mapSpain", "config")
 }
 
+#' Locate the file that stores the cache path
+#'
+#' @return The configuration file path.
+#' @noRd
 cache_config_file <- function() {
   file.path(cache_config_dir(), "mapSpain_cache_dir")
 }
 
+#' Read the saved cache path
+#'
+#' @return The saved path or `NULL` if missing or empty.
+#' @noRd
 read_installed_cache_dir <- function() {
   cache_config <- cache_config_file()
   if (!file.exists(cache_config)) {
@@ -278,6 +287,13 @@ read_installed_cache_dir <- function() {
   ensure_null(readLines(cache_config))
 }
 
+#' Save the cache path for future sessions
+#'
+#' @param cache_dir Cache directory to save.
+#' @param overwrite Whether to replace an existing setting.
+#'
+#' @return The path, invisibly.
+#' @noRd
 write_installed_cache_dir <- function(cache_dir, overwrite = FALSE) {
   config_dir <- cache_config_dir()
   if (!dir.exists(config_dir)) {
@@ -296,6 +312,12 @@ write_installed_cache_dir <- function(cache_dir, overwrite = FALSE) {
   ))
 }
 
+#' Measure the total size of cached files
+#'
+#' @param data_dir Directory to scan recursively.
+#'
+#' @return A formatted size including units.
+#' @noRd
 cache_dir_size <- function(data_dir) {
   siz <- file.size(list.files(data_dir, recursive = TRUE, full.names = TRUE))
   siz <- sum(siz, na.rm = TRUE)
@@ -304,11 +326,11 @@ cache_dir_size <- function(data_dir) {
   format(siz, unit = "auto")
 }
 
-#' Create `cache_dir` when needed
+#' Create the cache directory if needed
 #'
-#' @param cache_dir Path to the cache directory.
-#' @return Path to the cache directory.
+#' @param cache_dir Directory to create or `NULL` for the active cache.
 #'
+#' @return The expanded directory path.
 #' @noRd
 create_cache_dir <- function(cache_dir = NULL) {
   cache_dir <- ensure_null(cache_dir)
@@ -327,14 +349,12 @@ create_cache_dir <- function(cache_dir = NULL) {
   cache_dir
 }
 
-#' Migrate cache configuration from \CRANpkg{rappdirs} to
-#' the \pkg{tools} package
+#' Migrate the cache settings and remove the old directory
 #'
-#' One-time function for \CRANpkg{mapSpain} >= 1.0.0.
+#' @param old Legacy configuration directory.
+#' @param new Current configuration directory.
 #'
-#' @param old Old cache configuration folder.
-#' @param new New cache configuration folder.
-#'
+#' @return Invisible `NULL`.
 #' @noRd
 migrate_cache <- function(
   old = rappdirs::user_config_dir("mapSpain", "R"),

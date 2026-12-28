@@ -124,7 +124,13 @@ ggplot(ccaa_sf) +
   ) +
   theme_void() +
   theme(legend.position.inside = c(0.1, 0.6)) +
-  labs(caption = "Source: CartoBase ANE 2006-2024 CC-BY 4.0 ign.es, INE")
+  labs(
+    caption = paste(
+      "Population: INE. Boundaries: GISCO, Eurostat.",
+      giscoR::gisco_attributions("en"),
+      sep = "\n"
+    )
+  )
 ```
 
 <img src="man/figures/README-static-1.png" style="width:100.0%"
@@ -174,8 +180,8 @@ ggplot(remove_missing(shape_pop, na.rm = TRUE)) +
   labs(
     title = "% women in Segovia by municipality (2025)",
     caption = paste0(
-      "Source: INE, CC BY 4.0 www.iderioja.org, ",
-      "CartoBase ANE 2006-2024 CC-BY 4.0 ign.es"
+      "Source: INE, CC BY 4.0 www.iderioja.org.\n",
+      "Obra derivada de CartoBase ANE 2006-2026 CC-BY 4.0 ign.es"
     )
   ) +
   theme_void() +
@@ -257,7 +263,7 @@ A **BibTeX** entry for **LaTeX** users is:
     @Manual{R-mapspain,
       title = {{mapSpain}: Administrative Boundaries and Static Map Tiles for Spain},
       year = {2026},
-      version = {1.3.0},
+      version = {1.3.0.9000},
       author = {Diego Hernangómez},
       doi = {10.5281/zenodo.5366622},
       url = {https://ropenspain.github.io/mapSpain/},

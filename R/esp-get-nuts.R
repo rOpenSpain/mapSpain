@@ -52,10 +52,10 @@
 #'   Options available are:
 #'   - `"RG"`: regions, returned as a `MULTIPOLYGON/POLYGON` object.
 #'   - `"LB"`: labels, returned as a `POINT` object.
-#' @param moveCAN A logical `TRUE/FALSE` or a vector of coordinates
-#'   `c(lat, lon)`. It places the Canary Islands close to Spain's mainland.
-#'   Initial position can be adjusted using the vector of coordinates. See
-#'   **Displacing the Canary Islands** in [esp_move_can()].
+#' @param moveCAN Use `TRUE` to move the Canary Islands closer to mainland Spain
+#'   or `FALSE` to keep their original coordinates. To adjust the default
+#'   displacement, supply `c(lon, lat)` in degrees. For example, `c(13, 0)`
+#'   moves the islands farther east. See [esp_move_can()].
 #' @param ext Character. Extension of the file (default `"gpkg"`). See
 #'   [giscoR::gisco_get_nuts()].
 #'
@@ -222,7 +222,11 @@ esp_get_nuts <- function(
   data_sf
 }
 
-#' Wrapper for mock
+#' Wrap [giscoR::gisco_get_nuts()] for testing
+#'
+#' @param ... Arguments passed to [giscoR::gisco_get_nuts()].
+#'
+#' @return The result of [giscoR::gisco_get_nuts()].
 #' @noRd
 giscor_get_nuts <- function(...) {
   giscoR::gisco_get_nuts(...)

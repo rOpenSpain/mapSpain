@@ -2,7 +2,7 @@
 
 **This folder is `.Rbuildignored`**.
 
-Test locally snapshots. It can be run with:
+Run the snapshot tests locally with the following commands:
 
 ``` r
 

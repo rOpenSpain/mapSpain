@@ -52,9 +52,9 @@ Results are provided \strong{without CRS}, as provided by the source.
 You can use and mix names, ISO codes, \code{"codauto"} or \code{"cpro"} codes (see
 \link{esp_codelist}) and NUTS codes of different levels.
 
-When using a code corresponding to a higher level (for example,
-\code{esp_get_prov("Andalucia")}), all the corresponding units of that level are
-provided (in this case, all the provinces of Andalusia).
+To select all provinces in an Autonomous Community, pass its name or code
+to \code{\link[=esp_get_simpl_prov]{esp_get_simpl_prov()}}. For example, \code{esp_get_simpl_prov("Andalucia")}
+returns all provinces of Andalusia.
 }
 \section{Caching}{
 

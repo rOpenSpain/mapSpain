@@ -5,5 +5,5 @@
     Condition
       Warning:
       The values in `country` do not return any results.
-      i Returning empty <sf> object.
+      i Returning an empty <sf> object.
 

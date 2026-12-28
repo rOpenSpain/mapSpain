@@ -9,7 +9,7 @@
 #'   or `100`.
 #'
 #' @inheritParams esp_get_grid_BDN
-#' @return An [`sf`][sf::st_sf] `POLYGON` object.
+#' @return This function always raises an error.
 #'
 #' @source
 #'
@@ -25,6 +25,9 @@
 #' @keywords internal
 #' @encoding UTF-8
 #' @export
+#' @examples
+#' # Show the error message for the discontinued grid.
+#' tryCatch(esp_get_grid_EEA(), error = conditionMessage)
 #'
 esp_get_grid_EEA <- function(
   resolution = 100,

@@ -141,7 +141,13 @@ ggplot(ccaa_sf) +
   ) +
   theme_void() +
   theme(legend.position.inside = c(0.1, 0.6)) +
-  labs(caption = "Source: CartoBase ANE 2006-2024 CC-BY 4.0 ign.es, INE")
+  labs(
+    caption = paste(
+      "Population: INE. Boundaries: GISCO, Eurostat.",
+      giscoR::gisco_attributions("en"),
+      sep = "\n"
+    )
+  )
 ```
 
 You can combine `sf` objects with static map tiles.
@@ -193,8 +199,8 @@ ggplot(remove_missing(shape_pop, na.rm = TRUE)) +
   labs(
     title = "% women in Segovia by municipality (2025)",
     caption = paste0(
-      "Source: INE, CC BY 4.0 www.iderioja.org, ",
-      "CartoBase ANE 2006-2024 CC-BY 4.0 ign.es"
+      "Source: INE, CC BY 4.0 www.iderioja.org.\n",
+      "Obra derivada de CartoBase ANE 2006-2026 CC-BY 4.0 ign.es"
     )
   ) +
   theme_void() +

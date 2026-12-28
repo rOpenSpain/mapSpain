@@ -2,15 +2,15 @@
 #'
 #' @description
 #' Convert Spanish subdivision names or identifiers among coding schemes such
-#' as NUTS, ISO2 and province codes. The function can also return
+#' as NUTS, ISO 3166-2 and province codes. The function can also return
 #' human-readable names.
 #'
 #' @details
 #' This function uses internal dictionaries together with \CRANpkg{countrycode}
-#' to map between schemes. When `origin == destination == "text"` the input is
-#' returned unchanged. Mixing names from different administrative levels, for
-#' example Autonomous Community or City and province, may produce `NA` values
-#' for some entries.
+#' to map between schemes. When `origin` and `destination` are both `"text"`,
+#' the function returns normalized names. For example, `"Ciudad de Ceuta"`
+#' becomes `"Ceuta"`. Mixing names from different administrative levels, such
+#' as a province and an Autonomous Community, may produce `NA` values.
 #'
 #' @param sourcevar Character string. Vector that contains the codes or names
 #'   to be converted.
@@ -42,7 +42,7 @@
 #' esp_dict_region_code(vals, destination = "cpro")
 #' esp_dict_region_code(vals, destination = "iso2")
 #'
-#' # From ISO2 to other codes.
+#' # Convert ISO 3166-2 subdivision codes to other codes.
 #'
 #' iso2vals <- c("ES-M", "ES-S", "ES-SG")
 #' esp_dict_region_code(iso2vals, origin = "iso2")
@@ -102,6 +102,12 @@ esp_dict_region_code <- function(
   sanitize_region_code_output(out, sourcevar, initsourcevar, destination)
 }
 
+#' Normalize common variants of Spanish region names
+#'
+#' @param sourcevar Region names or codes.
+#'
+#' @return Names with city prefixes removed and abbreviations expanded.
+#' @noRd
 normalize_region_sourcevar <- function(sourcevar) {
   sourcevar <- gsub("Ciudad de ceuta", "Ceuta", sourcevar, ignore.case = TRUE)
   sourcevar <- gsub(
@@ -114,11 +120,23 @@ normalize_region_sourcevar <- function(sourcevar) {
   gsub("sta cruz", "Santa Cruz", sourcevar, ignore.case = TRUE)
 }
 
+#' Index regional names by dictionary key
+#'
+#' @return A table of unique keys and names.
+#' @noRd
 get_region_names_dict <- function() {
   dict <- names_full
   unique(dict[grep("name", dict$variable, fixed = TRUE), c("key", "value")])
 }
 
+#' Match region names to NUTS codes for further conversion
+#'
+#' @param sourcevar Normalized names.
+#' @param initsourcevar Original values for unmatched names.
+#' @param destination Target coding scheme.
+#'
+#' @return NUTS codes with unmatched inputs restored.
+#' @noRd
 text_to_nuts_sourcevar <- function(sourcevar, initsourcevar, destination) {
   sourcevar <- countrycode::countrycode(
     tolower(sourcevar),
@@ -154,6 +172,13 @@ text_to_nuts_sourcevar <- function(sourcevar, initsourcevar, destination) {
   sourcevar
 }
 
+#' Look up region names via NUTS identifiers
+#'
+#' @param sourcevar Regional codes.
+#' @param origin Source coding scheme.
+#'
+#' @return Region names with `"NOMATCH"` for unknown codes.
+#' @noRd
 region_code_to_text <- function(sourcevar, origin) {
   sourcevar <- countrycode::countrycode(
     sourcevar,
@@ -174,6 +199,15 @@ region_code_to_text <- function(sourcevar, origin) {
   )
 }
 
+#' Convert between regional coding schemes
+#'
+#' @param sourcevar Regional codes.
+#' @param origin Source coding scheme.
+#' @param destination Target coding scheme.
+#'
+#' @return Converted codes including special cases for island provinces and
+#'   cities.
+#' @noRd
 region_code_to_code <- function(sourcevar, origin, destination) {
   if (origin == "nuts") {
     sourcevar[sourcevar == "ES64"] <- "ES640"
@@ -204,6 +238,15 @@ region_code_to_code <- function(sourcevar, origin, destination) {
   out
 }
 
+#' Report unmatched codes and replace placeholders
+#'
+#' @param out Conversion results.
+#' @param sourcevar Values used for the lookup.
+#' @param initsourcevar Original labels for warnings.
+#' @param destination Target coding scheme.
+#'
+#' @return Converted values with `NA` for unmatched inputs.
+#' @noRd
 sanitize_region_code_output <- function(
   out,
   sourcevar,
@@ -269,6 +312,10 @@ esp_dict_translate <- function(sourcevar, lang = "en", all = FALSE) {
   format_translation_output(namestrans, sourcevar, all)
 }
 
+#' Set the priority of regional name sources
+#'
+#' @return The translation dictionary with sortable source labels.
+#' @noRd
 prepare_translation_dict <- function() {
   dict <- names_full
   dict$variable <- gsub("prov", "a_prov", dict$variable, fixed = TRUE)
@@ -277,6 +324,13 @@ prepare_translation_dict <- function() {
   dict
 }
 
+#' Match names to translation keys
+#'
+#' @param sourcevar Names to look up.
+#' @param dict Regional translation dictionary.
+#'
+#' @return A vector of keys with `"NOMATCH"` for unknown names.
+#' @noRd
 translate_source_to_keys <- function(sourcevar, dict) {
   names_dict <- unique(dict[
     grep("name", dict$variable, fixed = TRUE),
@@ -292,6 +346,13 @@ translate_source_to_keys <- function(sourcevar, dict) {
   )
 }
 
+#' Prioritize short names in the requested language
+#'
+#' @param dict Regional translation dictionary.
+#' @param lang Target language code.
+#'
+#' @return A table of keys and names in preference order.
+#' @noRd
 translation_lang_dict <- function(dict, lang) {
   dict_tolang <- unique(dict[grep(paste0("name.", lang), dict$variable), ])
   shrt <- grep("short", dict_tolang$variable, fixed = TRUE)
@@ -300,6 +361,14 @@ translation_lang_dict <- function(dict, lang) {
   unique(dict_tolang[order(dict_tolang$variable), c("key", "value")])
 }
 
+#' Look up translations for each key
+#'
+#' @param tokeys Dictionary keys.
+#' @param dict_tolang Names in the target language.
+#' @param all Whether to keep every translation.
+#'
+#' @return A list of translations with `NA` for unmatched keys.
+#' @noRd
 translate_keys_to_lang <- function(tokeys, dict_tolang, all) {
   lapply(seq_along(tokeys), function(x) {
     if (tokeys[x] == "NOMATCH") {
@@ -315,6 +384,14 @@ translate_keys_to_lang <- function(tokeys, dict_tolang, all) {
   })
 }
 
+#' Format translations for the requested output mode
+#'
+#' @param namestrans Translations grouped by input.
+#' @param sourcevar Original names used as list labels.
+#' @param all Whether to keep every translation.
+#'
+#' @return A named list of alternatives or a vector of preferred names.
+#' @noRd
 format_translation_output <- function(namestrans, sourcevar, all) {
   if (all) {
     names(namestrans) <- sourcevar

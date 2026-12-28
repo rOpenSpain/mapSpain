@@ -1,7 +1,8 @@
-#' Transform regions to NUTS codes
-#' @param region A vector of region names or codes (NUTS or ISO2).
-#' @return A vector of NUTS codes or `NULL` if no valid code is found.
+#' Convert region names and codes to NUTS identifiers
 #'
+#' @param region Region names, NUTS codes or ISO 3166-2 codes.
+#'
+#' @return Sorted unique NUTS codes or `NULL` if no valid inputs remain.
 #' @noRd
 convert_to_nuts <- function(region) {
   clean_region <- clean_region_arg(region)
@@ -37,12 +38,13 @@ convert_to_nuts <- function(region) {
   sort(unique(nuts_id[!is.na(nuts_id)]))
 }
 
-#' Transform regions to NUTS codes for Autonomous Communities and Cities
-#' (NUTS 2)
-#' @param region A vector of region names or codes (NUTS, ISO2, INE codauto).
-#' @return A vector of NUTS codes for Autonomous Communities and Cities
-#'   (level 2) or an error if no valid code is found.
+#' Expand regions to NUTS 2 codes
 #'
+#' @param region Region names, NUTS codes, ISO 3166-2 codes or INE codes for
+#'   Autonomous Communities and Cities.
+#'
+#' @return Unique NUTS 2 codes or `NULL` for empty input. If no supplied region
+#'   matches, the function raises an error.
 #' @noRd
 convert_to_nuts_ccaa <- function(region) {
   clean_region <- clean_region_arg(region)
@@ -110,11 +112,13 @@ convert_to_nuts_ccaa <- function(region) {
   end
 }
 
-#' Transform regions to province-level NUTS codes
-#' @param region A vector of region names or codes (NUTS, ISO2, INE cpro).
-#' @return A vector of NUTS codes for provinces (level 3) or an error if no
-#'   valid code is found.
+#' Expand regions to province and island NUTS 3 codes
 #'
+#' @param region Region names, NUTS codes, ISO 3166-2 codes or INE province
+#'   codes.
+#'
+#' @return Unique NUTS 3 codes or `NULL` for empty input. If no supplied region
+#'   matches, the function raises an error.
 #' @noRd
 convert_to_nuts_prov <- function(region) {
   clean_region <- clean_region_arg(region)
@@ -231,6 +235,12 @@ convert_to_nuts_prov <- function(region) {
   nuts_id
 }
 
+#' Remove duplicates and missing region identifiers
+#'
+#' @param region A vector of region names or codes.
+#'
+#' @return Distinct nonmissing identifiers or `NULL` for empty input.
+#' @noRd
 clean_region_arg <- function(region) {
   clean_region <- unique(ensure_null(region))
   if (is.null(clean_region)) {
@@ -240,6 +250,14 @@ clean_region_arg <- function(region) {
   clean_region[!is.na(clean_region)]
 }
 
+#' Classify region identifiers before conversion
+#'
+#' @param region Region names or codes.
+#' @param digit_type Label for values starting with a digit.
+#' @param iso Whether to recognize codes starting with `ES-`.
+#'
+#' @return One code type per input, defaulting to `"text"`.
+#' @noRd
 detect_region_code_type <- function(region, digit_type = NULL, iso = FALSE) {
   code_type <- rep("text", length(region))
 
@@ -254,8 +272,10 @@ detect_region_code_type <- function(region, digit_type = NULL, iso = FALSE) {
   code_type
 }
 
-#' Build a lookup table from province codes (cpro) to NUTS codes
+#' Map province codes to NUTS and ISO 3166-2 codes
 #'
+#' @return A table of province codes with ISO codes as a fallback for missing
+#'   NUTS codes.
 #' @noRd
 get_prov_to_nuts_df <- function() {
   df <- mapSpain::esp_codelist
@@ -269,6 +289,10 @@ get_prov_to_nuts_df <- function() {
   l3
 }
 
+#' List Spanish NUTS identifiers at levels 1 to 3
+#'
+#' @return A sorted vector of distinct codes.
+#' @noRd
 get_all_nuts_codes <- function() {
   df <- mapSpain::esp_codelist
 
@@ -278,6 +302,13 @@ get_all_nuts_codes <- function() {
   allcodes
 }
 
+#' Resolve island province names before expanding NUTS codes
+#'
+#' @param clean_region Distinct region identifiers.
+#' @param code_type Detected type of each identifier.
+#'
+#' @return Region identifiers with recognized island names replaced by codes.
+#' @noRd
 resolve_island_provinces <- function(clean_region, code_type) {
   nuts_cpros <- clean_region
 

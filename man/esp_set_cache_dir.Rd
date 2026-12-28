@@ -19,12 +19,12 @@ esp_detect_cache_dir()
 \item{cache_dir}{A path to a cache directory. When \code{NULL}, the function
 stores cached files in a temporary directory (see \code{\link[base:tempdir]{base::tempdir()}}).}
 
-\item{overwrite}{Logical. If \code{TRUE}, overwrites an existing
-\code{MAPSPAIN_CACHE_DIR} on your local machine.}
+\item{overwrite}{Logical. Set to \code{TRUE} to replace the saved cache path
+when \code{install = TRUE}.}
 
-\item{install}{Logical. If \code{TRUE}, installs the path on your local machine
-for use in future sessions. Defaults to \code{FALSE}. If \code{cache_dir} is
-\code{FALSE}, this argument is automatically set to \code{FALSE}.}
+\item{install}{Logical. Set to \code{TRUE} to save the path for future sessions.
+Defaults to \code{FALSE}. If \code{cache_dir} is \code{NULL}, the function sets \code{install}
+to \code{FALSE}.}
 
 \item{verbose}{A logical value indicating whether to display informational
 messages.}
@@ -37,9 +37,9 @@ to your \code{cache_dir}. It is primarily called for its side effect.
 current session.
 }
 \description{
-This function stores your \code{cache_dir} path on your local machine and loads
-it for future sessions. Use \code{Sys.getenv("MAPSPAIN_CACHE_DIR")} or
-\code{\link[=esp_detect_cache_dir]{esp_detect_cache_dir()}} to find the cached path.
+Set the cache directory for the current session. Use \code{install = TRUE} to
+save the path for future sessions. To check the active directory, use
+\code{\link[=esp_detect_cache_dir]{esp_detect_cache_dir()}} or \code{Sys.getenv("MAPSPAIN_CACHE_DIR")}.
 }
 \details{
 By default, when no \code{cache_dir} is set, the package uses a folder inside

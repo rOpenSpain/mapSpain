@@ -15,9 +15,9 @@
 #' You can use and mix names, ISO codes, `"codauto"` or `"cpro"` codes (see
 #' [esp_codelist]) and NUTS codes of different levels.
 #'
-#' When using a code corresponding to a higher level (for example,
-#' `esp_get_prov("Andalucia")`), all the corresponding units of that level are
-#' provided (in this case, all the provinces of Andalusia).
+#' To select all provinces in an Autonomous Community, pass its name or code
+#' to [esp_get_grid_prov()] or [esp_get_hex_prov()]. For example,
+#' `esp_get_grid_prov("Andalucia")` returns all provinces of Andalusia.
 #'
 #' Results are provided in **EPSG:4258**. Use [sf::st_transform()]
 #' to change the projection.
@@ -100,7 +100,12 @@ esp_get_grid_ccaa <- function(ccaa = NULL) {
   get_gridmap_ccaa(ccaa = ccaa, type = "grid")
 }
 
-#' Get a province grid map
+#' Select province grid cells
+#'
+#' @param prov Province names or codes, or `NULL` for all provinces.
+#' @param type Use `"hex"` for hexagons or `"grid"` for squares.
+#'
+#' @return An [`sf`][sf::st_sf] object sorted by `codauto` and `cpro`.
 #' @noRd
 get_gridmap_prov <- function(prov = NULL, type = "hex") {
   data_sf <- switch(type,
@@ -120,6 +125,13 @@ get_gridmap_prov <- function(prov = NULL, type = "hex") {
   data_sf
 }
 
+#' Select grid cells for Autonomous Communities and Cities
+#'
+#' @param ccaa Community or city names or codes, or `NULL` for all.
+#' @param type Use `"hex"` for hexagons or `"grid"` for squares.
+#'
+#' @return An [`sf`][sf::st_sf] object ordered by administrative code.
+#' @noRd
 get_gridmap_ccaa <- function(ccaa = NULL, type = "hex") {
   data_sf <- switch(type,
     "hex" = esp_hexbin_ccaa,

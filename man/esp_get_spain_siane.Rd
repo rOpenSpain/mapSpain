@@ -32,17 +32,18 @@ Data distributed through the \code{sianedata} data branch, see
 esp_get_spain_siane(moveCAN = TRUE, ...)
 }
 \arguments{
-\item{moveCAN}{A logical \code{TRUE/FALSE} or a vector of coordinates
-\code{c(lat, lon)}. It places the Canary Islands close to Spain's mainland.
-Initial position can be adjusted using the vector of coordinates. See
-\strong{Displacing the Canary Islands} in \code{\link[=esp_move_can]{esp_move_can()}}.}
+\item{moveCAN}{Use \code{TRUE} to move the Canary Islands closer to mainland Spain
+or \code{FALSE} to keep their original coordinates. To adjust the default
+displacement, supply \code{c(lon, lat)} in degrees. For example, \code{c(13, 0)}
+moves the islands farther east. See \code{\link[=esp_move_can]{esp_move_can()}}.}
 
 \item{...}{
   Arguments passed on to \code{\link{esp_get_ccaa_siane}}
   \describe{
-    \item{\code{year}}{Character string or number. Release year. It must use format
-\code{YYYY} (assuming end of year) or \code{YYYY-MM-DD}. Historical information
-starts as of 2005.}
+    \item{\code{year}}{Reference date for selecting boundaries. Supply a \code{Date}, a
+string in \code{YYYY-MM-DD} format or a four-digit year to select December 31
+of that year. Use \code{Sys.Date()} (the default) for today's boundaries.
+Historical data start in 2005.}
     \item{\code{resolution}}{Character string or number. Resolution of the geospatial
 data. One of:
 \itemize{

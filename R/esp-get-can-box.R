@@ -1,16 +1,15 @@
 #' Canary Islands inset box and outline
 #'
 #' @description
-#' Create an [`sf`][sf::st_sf] `POLYGON` or `LINESTRING` that can mark or
-#' frame the Canary Islands when they are displayed as an inset on maps of
-#' Spain. This object is useful together with [esp_move_can()] and the
-#' `moveCAN` arguments available in other \CRANpkg{mapSpain} getters.
+#' Draw a box or an outline around the Canary Islands in an inset map of Spain.
+#' Use [esp_move_can()] or the `moveCAN` argument in other functions to move
+#' the islands into the inset.
 #'
 #' @details
 #' The `style` parameter controls the geometry returned:
 #'
 #' - `"box"`: a rectangular boundary returned as a `LINESTRING`.
-#' - `"poly"`: a slightly expanded rectangle returned as a filled `POLYGON`.
+#' - `"poly"`: a slightly expanded rectangle returned as a `POLYGON`.
 #' - `"left"` / `"right"`: decorative `LINESTRING` variants that follow
 #'   the western or eastern side of the islands, respectively.
 #'
@@ -19,8 +18,9 @@
 #'
 #' @inheritParams esp_get_nuts
 #' @return
-#' An [`sf`][sf::st_sf] object: a `POLYGON` (when `style = "poly"`) or a
-#' `LINESTRING` (other styles).
+#' Both functions return an [`sfc`][sf::st_sfc] object. [esp_get_can_box()]
+#' returns a `POLYGON` for `style = "poly"` and a `LINESTRING` for other styles.
+#' [esp_get_can_provinces()] returns a `LINESTRING`.
 #'
 #' @family can_helpers
 #' @rdname esp_get_can_box

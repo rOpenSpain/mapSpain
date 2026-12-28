@@ -1,11 +1,12 @@
-#' Read a geospatial file with an optional query
+#' Read a spatial file or the first matching shapefile in a ZIP archive
 #'
-#' @param file_local Local file path or URL to the geospatial file.
-#' @param q Optional SQL query string to filter the data during reading.
-#' @param ... Additional arguments passed to `sf::read_sf()`.
+#' @param file_local Local path or URL of the spatial dataset.
+#' @param q Optional SQL query passed to [sf::read_sf()].
+#' @param ... Ignored.
+#' @param shp_hint Regular expression matching a shapefile path inside the
+#'   archive.
 #'
-#' @return An [`sf`][sf::st_sf] object containing the geospatial data.
-#'
+#' @return An [`sf`][sf::st_sf] object or `NULL` for an empty path.
 #' @noRd
 read_geo_file_sf <- function(file_local, q = NULL, ..., shp_hint = NULL) {
   # Normalize NULL and empty values.
@@ -64,6 +65,17 @@ read_geo_file_sf <- function(file_local, q = NULL, ..., shp_hint = NULL) {
   data_sf
 }
 
+#' Combine SIANE layers with optional community codes
+#'
+#' @param urls Layer URLs in the order to read them.
+#' @param cache Whether to download files to the cache before reading.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#' @param codauto Optional community or city code for each URL.
+#'
+#' @return An [`sf`][sf::st_sf] object or `NULL` if a required download fails.
+#' @noRd
 read_siane_files <- function(
   urls,
   cache = TRUE,
@@ -111,6 +123,19 @@ read_siane_files <- function(
   rbind_fill(data_sf)
 }
 
+#' Download a spatial dataset and read its features
+#'
+#' @param url Source URL.
+#' @param subdir Subdirectory within the download cache.
+#' @param name Local file name.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#' @param ... Optional SQL query (`q`) or shapefile pattern (`shp_hint`)
+#'   passed to `read_geo_file_sf()`.
+#'
+#' @return An [`sf`][sf::st_sf] object or `NULL` on download failure.
+#' @noRd
 download_and_read_geo_file <- function(
   url,
   subdir,
@@ -135,6 +160,17 @@ download_and_read_geo_file <- function(
   read_geo_file_sf(file_local, ...)
 }
 
+#' Extract and read one spatial file from a ZIP archive
+#'
+#' @param url Source URL.
+#' @param subdir Subdirectory within the download cache.
+#' @param member File name after removing directories from archive paths.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return An [`sf`][sf::st_sf] object or `NULL` on download failure.
+#' @noRd
 download_unzip_read_geo_file <- function(
   url,
   subdir,
@@ -159,6 +195,16 @@ download_unzip_read_geo_file <- function(
   read_geo_file_sf(file.path(path, member))
 }
 
+#' Read a serialized object from the download cache
+#'
+#' @param url Source URL.
+#' @param subdir Subdirectory within the download cache.
+#' @param update_cache Whether to replace cached files.
+#' @param cache_dir Base cache directory or `NULL` for the active directory.
+#' @param verbose Whether to print progress messages.
+#'
+#' @return The deserialized object or `NULL` on download failure.
+#' @noRd
 download_rds <- function(
   url,
   subdir,
@@ -180,6 +226,13 @@ download_rds <- function(
   readRDS(file_local)
 }
 
+#' Dissolve geometries that share a grouping value
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param by Name of the grouping column.
+#'
+#' @return An [`sf`][sf::st_sf] object with one feature per group.
+#' @noRd
 union_sf_by <- function(data_sf, by) {
   values <- unique(data_sf[[by]])
   binded_sf <- lapply(values, function(x) {
@@ -198,21 +251,24 @@ union_sf_by <- function(data_sf, by) {
   rbind_fill(binded_sf)
 }
 
+#' Clean geometries before transforming their coordinates
+#'
+#' @param data_sf Input [`sf`][sf::st_sf] object.
+#' @param epsg Target EPSG code.
+#'
+#' @return An [`sf`][sf::st_sf] object in the requested CRS.
+#' @noRd
 sanitize_transform_sf <- function(data_sf, epsg) {
   data_sf <- sanitize_sf(data_sf)
   sf::st_transform(data_sf, as.double(epsg))
 }
 
-#' Convert an [`sf`][sf::st_sf] object to UTF-8
+#' Normalize spatial data and repair geometries
 #'
-#' Ensures all character columns use UTF-8 encoding.
+#' @param data_sf Input [`sf`][sf::st_sf] object.
 #'
-#' @param data_sf Input object to convert to UTF-8.
-#'
-#' @return An [`sf`][sf::st_sf] object with UTF-8 encoding set for all columns.
-#'
-#' @source Extracted from the \CRANpkg{sf} package.
-#'
+#' @return An [`sf`][sf::st_sf] object with valid XY geometries and no empty
+#'   features. The geometry column is named `geometry`.
 #' @noRd
 sanitize_sf <- function(data_sf) {
   # From sf/read.R - https://github.com/r-spatial/sf/blob/master/R/read.R
@@ -271,8 +327,8 @@ sanitize_sf <- function(data_sf) {
 #' Get column names from a geospatial file
 #'
 #' @param file_local Local file path or URL to the geospatial file.
-#' @return A character vector with the column names.
 #'
+#' @return A character vector of column names.
 #' @noRd
 get_geo_file_colnames <- function(file_local) {
   layer <- get_sf_layer_name(file_local)
@@ -288,9 +344,7 @@ get_geo_file_colnames <- function(file_local) {
 #' @param file_local Local file path or URL to the geospatial file.
 #' @param candidates Character vector of candidate column names.
 #'
-#' @return
-#' A character vector with the matching column names or `NULL` if none found.
-#'
+#' @return Matching names in candidate order or `NULL` if none match.
 #' @noRd
 #'
 get_col_name <- function(file_local, candidates = c("CNTR_ID", "CNTR_CODE")) {
@@ -302,6 +356,12 @@ get_col_name <- function(file_local, candidates = c("CNTR_ID", "CNTR_CODE")) {
   match
 }
 
+#' Find the layer with the most features
+#'
+#' @param file_local Local path or URL of the spatial dataset.
+#'
+#' @return The selected layer name.
+#' @noRd
 get_sf_layer_name <- function(file_local) {
   layer <- sf::st_layers(file_local)
   layer <- layer[which.max(layer$features), ]$name

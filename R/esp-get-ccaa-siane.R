@@ -1,9 +1,10 @@
 #' Autonomous Communities and Cities of Spain from SIANE
 #'
 #' @inheritSection esp_set_cache_dir Caching
-#' @param year Character string or number. Release year. It must use format
-#'   `YYYY` (assuming end of year) or `YYYY-MM-DD`. Historical information
-#'   starts as of 2005.
+#' @param year Reference date for selecting boundaries. Supply a `Date`, a
+#'   string in `YYYY-MM-DD` format or a four-digit year to select December 31
+#'   of that year. Use `Sys.Date()` (the default) for today's boundaries.
+#'   Historical data start in 2005.
 #' @param resolution Character string or number. Resolution of the geospatial
 #'   data. One of:
 #'   - `"10"`: 1:10 million.

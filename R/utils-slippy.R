@@ -1,5 +1,14 @@
 # Simplified versions of slippymath functions.
 # Internal functions developed by dieghernan.
+
+#' Count the tiles covering an extent at each zoom level
+#'
+#' @param bbox Geographic bounding box in degrees.
+#' @param zoom_levels Zoom levels to evaluate.
+#'
+#' @return A data frame of tile ranges, grid dimensions and counts by zoom
+#'   level.
+#' @noRd
 bbox_tile_query <- function(bbox, zoom_levels = 0:20) {
   deg2num <- function(lat_deg, lon_deg, zoom) {
     range_lats <- get_range_lats_merc()
@@ -37,6 +46,14 @@ bbox_tile_query <- function(bbox, zoom_levels = 0:20) {
   merged
 }
 
+#' Enumerate tile indices at a single zoom level
+#'
+#' @param bbox Geographic bounding box in degrees.
+#' @param zoom Zoom level for the grid.
+#' @param max_tiles Unused. The grid includes every intersecting tile.
+#'
+#' @return A list with the tile grid and zoom level.
+#' @noRd
 bbox_to_tile_grid <- function(bbox, zoom = NULL, max_tiles = NULL) {
   ext <- bbox_tile_query(bbox, zoom)
   # Build the tile grid for the requested zoom level.
@@ -46,6 +63,14 @@ bbox_to_tile_grid <- function(bbox, zoom = NULL, max_tiles = NULL) {
   list(tiles = tiles, zoom = zoom)
 }
 
+#' Compute a tile's Web Mercator bounds
+#'
+#' @param x Zero-based tile column.
+#' @param y Zero-based tile row.
+#' @param zoom Zoom level.
+#'
+#' @return A bounding box in EPSG:3857.
+#' @noRd
 tile_bbox <- function(x, y, zoom) {
   n <- 2^zoom
 
@@ -83,6 +108,10 @@ tile_bbox <- function(x, y, zoom) {
   )
 }
 
+#' Find the latitude limits of the Web Mercator tile grid
+#'
+#' @return The southern and northern limits in degrees.
+#' @noRd
 get_range_lats_merc <- function() {
   n <- 2^0
   lat_deg_min <- atan(sinh(pi * (1 - 2 * (1) / n))) * 180 / pi

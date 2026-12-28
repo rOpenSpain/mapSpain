@@ -72,9 +72,8 @@ esp_get_countries_siane <- function(
 #' @param country Character vector of country codes or names.
 #' @param call The execution environment to use in error messages.
 #'
-#' @return An [`sf`][sf::st_sf] object with rows filtered by the provided
-#'   country vector.
-#'
+#' @return The filtered `sf` object. An absent ISO column or empty country
+#'   filter leaves the input unchanged.
 #' @noRd
 filter_country <- function(data_sf, country = NULL, call = parent.frame()) {
   if (!"id_iso3" %in% names(data_sf)) {

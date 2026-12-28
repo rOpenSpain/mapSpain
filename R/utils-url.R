@@ -7,8 +7,8 @@
 #' @param update_cache Logical. Whether to update the cached file.
 #' @param verbose Logical. Whether to print messages.
 #'
-#' @return The local file path of the downloaded file.
-#'
+#' @return The local path or `NULL` if offline or the server returns an HTTP
+#'   error.
 #' @noRd
 download_url <- function(
   url = NULL,
@@ -127,8 +127,9 @@ download_url <- function(
 #' it under the hood with [httr2::resp_body_json()], but \CRANpkg{httr2} lists
 #' it in Suggests. This small helper avoids that issue.
 #'
-#' This function is never used by the package.
+#' The package does not call this helper at runtime.
 #'
+#' @return Invisible `NULL`.
 #' @noRd
 for_import_jsonlite <- function() {
   # Read JSON from the package website.
@@ -147,6 +148,7 @@ for_import_jsonlite <- function() {
 #'
 #' @param ... Ignored.
 #'
+#' @return A logical scalar indicating whether the session is online.
 #' @noRd
 is_online_fun <- function(...) {
   httr2::is_online()
@@ -156,6 +158,7 @@ is_online_fun <- function(...) {
 #'
 #' @param ... Passed to [httr2::req_perform()].
 #'
+#' @return An HTTP response object from [httr2::req_perform()].
 #' @noRd
 # nocov start
 esp_req_perform <- function(...) {
@@ -167,6 +170,7 @@ esp_req_perform <- function(...) {
 #'
 #' @param ... Ignored.
 #'
+#' @return `FALSE` unless a test overrides the result.
 #' @noRd
 is_404 <- function(...) {
   FALSE
@@ -174,10 +178,13 @@ is_404 <- function(...) {
 
 #' Get an HTTP configuration value from options or environment variables
 #'
-#' @param option Character. Name of the R option.
+#' @param option Character. Name of the \R option.
 #' @param envvar Character. Name of the environment variable.
-#' @param default Numeric. Default value to use when neither setting is valid.
+#' @param default Fallback if the option is unset and the environment
+#'   variable is empty or nonnumeric.
 #'
+#' @return The option if set, otherwise the numeric environment value or the
+#'   default.
 #' @noRd
 esp_http_config <- function(option, envvar, default) {
   opt <- getOption(option, NULL)
@@ -198,8 +205,9 @@ esp_http_config <- function(option, envvar, default) {
   env_num
 }
 
-#' Get the timeout setting for mapSpain HTTP requests
+#' Get the timeout for HTTP requests in \CRANpkg{mapSpain}
 #'
+#' @return The timeout in seconds, defaulting to 300.
 #' @noRd
 esp_timeout <- function() {
   esp_http_config("mapspain_timeout", "MAPSPAIN_TIMEOUT", 300L)
