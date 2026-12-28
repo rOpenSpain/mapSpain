@@ -1,9 +1,5 @@
 url: https://ropenspain.github.io/mapSpain
 
-figures:
-  dpi: 300
-  fig.retina: 2
-
 development:
   mode: auto
 
@@ -18,15 +14,9 @@ template:
       site: "@rOpenSpain"
       card: summary_large_image
 
-authors:
-  Diego Hernangómez:
-    href: https://dieghernan.github.io/
-  Eurostat:
-    href: https://ec.europa.eu/eurostat
-  Instituto Geográfico Nacional:
-    href: https://www.ign.es/
-  Francisco J. Goerlich:
-    href: https://www.uv.es/goerlich/
+figures:
+  dpi: 300
+  fig.retina: 2
 
 home:
   title: |
@@ -38,6 +28,16 @@ home:
     Geográfico Nacional. Includes tools to download and process static map tiles
     and a [**leaflet**](https://CRAN.R-project.org/package=leaflet) plugin for
     Spanish public administration tile providers.
+
+authors:
+  Diego Hernangómez:
+    href: https://dieghernan.github.io/
+  Eurostat:
+    href: https://ec.europa.eu/eurostat
+  Instituto Geográfico Nacional:
+    href: https://www.ign.es/
+  Francisco J. Goerlich:
+    href: https://www.uv.es/goerlich/
 
 reference:
 - title: Political and administrative boundaries
