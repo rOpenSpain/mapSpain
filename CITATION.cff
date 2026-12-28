@@ -49,26 +49,16 @@ contact:
   email: diego.hernangomezherrero@gmail.com
   orcid: https://orcid.org/0000-0001-8457-4658
 keywords:
-- ropenspain
-- tiles
-- r
-- maps
-- spatial
-- rstats
-- r-package
-- municipalities
-- spain
-- gisco
-- provinces
-- ign
-- autonomous-communities
 - administrative-boundaries
-- static-tiles
 - cran
-- ggplot2
-- gis
-- nuts
-- ccaa
+- ign
+- maps
+- r
+- r-package
+- ropenspain
+- rstats
+- spain
+- spatial
 references:
 - type: software
   title: 'R: A Language and Environment for Statistical Computing'
