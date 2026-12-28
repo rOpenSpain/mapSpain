@@ -248,6 +248,15 @@ esp_set_cache_dir("./path/to/location")
 When a cache directory is set, **mapSpain** looks for cached files
 before downloading them again, which speeds up subsequent calls.
 
+## Contributing
+
+Find the [source code](https://github.com/rOpenSpain/mapSpain/) on
+**GitHub**. Report bugs in the [issue
+tracker](https://github.com/rOpenSpain/mapSpain/issues) and see the
+[contributing
+guide](https://ropenspain.github.io/mapSpain/CONTRIBUTING.html) before
+proposing changes.
+
 ## Citation
 
 <p>
@@ -269,11 +278,6 @@ A **BibTeX** entry for **LaTeX** users is:
       url = {https://ropenspain.github.io/mapSpain/},
       abstract = {Administrative boundaries of Spain at several levels (Autonomous Communities and Cities, provinces, municipalities and NUTS), based on GISCO from Eurostat <https://ec.europa.eu/eurostat/web/gisco> and CartoBase ANE from Instituto Geográfico Nacional <https://www.ign.es/>. Includes tools to download and process static map tiles and a leaflet plugin for Spanish public administration tile providers.},
     }
-
-## Contribute
-
-Find the [source code](https://github.com/rOpenSpain/mapSpain/) on
-**GitHub**.
 
 ## Copyright notice
 

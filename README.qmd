@@ -265,6 +265,14 @@ esp_set_cache_dir("./path/to/location")
 When a cache directory is set, **mapSpain** looks for cached files before
 downloading them again, which speeds up subsequent calls.
 
+## Contributing
+
+Find the [source code](https://github.com/rOpenSpain/mapSpain/) on **GitHub**.
+Report bugs in the [issue
+tracker](https://github.com/rOpenSpain/mapSpain/issues) and see the
+[contributing guide](https://ropenspain.github.io/mapSpain/CONTRIBUTING.html)
+before proposing changes.
+
 ## Citation
 
 ```{r}
@@ -280,10 +288,6 @@ A **BibTeX** entry for **LaTeX** users is:
 #| comment: ''
 toBibtex(citation("mapSpain"))
 ```
-
-## Contribute
-
-Find the [source code](https://github.com/rOpenSpain/mapSpain/) on **GitHub**.
 
 ## Copyright notice
 
