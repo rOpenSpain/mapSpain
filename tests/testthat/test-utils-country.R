@@ -31,6 +31,7 @@ test_that("convert_country_code() handles aliases, Kosovo and unknown values", {
   expect_snapshot(convert_country_code("Kosovo"))
   expect_snapshot(convert_country_code("XKX"))
   expect_snapshot(convert_country_code("XK", "iso3c"))
+  expect_identical(convert_country_code("Kosovo", "eurostat"), "XK")
   expect_identical(convert_country_code("ES"), "ESP")
 })
 

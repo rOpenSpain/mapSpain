@@ -314,7 +314,7 @@
   "applicationCategory": "cartography",
   "isPartOf": "https://ropenspain.es/",
   "keywords": ["administrative-boundaries", "cran", "ign", "maps", "r", "r-package", "ropenspain", "rstats", "spain", "spatial"],
-  "fileSize": "1899.478KB",
+  "fileSize": "1892.109KB",
   "citation": [
     {
       "@type": "SoftwareSourceCode",
