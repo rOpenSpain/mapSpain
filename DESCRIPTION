@@ -65,5 +65,5 @@ Encoding: UTF-8
 LazyData: true
 X-schema.org-applicationCategory: cartography
 X-schema.org-isPartOf: https://ropenspain.es/
-X-schema.org-keywords: administrative-boundaries, cran, ign, maps, r, r-package,
-    ropenspain, rstats, spain, spatial
+X-schema.org-keywords: administrative-boundaries, cran, ign, maps, r,
+    r-package, ropenspain, rstats, spain, spatial
