@@ -76,10 +76,7 @@ Geographic grid data:
 ``` r
 # \dontrun{
 grid <- esp_get_grid_ESDAC()
-#> Error in httr2::req_perform(...): Failed to perform HTTP request.
-#> Caused by error in `curl::curl_fetch_memory()`:
-#> ! Timeout was reached [esdac.jrc.ec.europa.eu]:
-#> Failed to connect to esdac.jrc.ec.europa.eu port 443 after 133447 ms: Could not connect to server
+#> Error in unzip(file_local, list = TRUE): zip file '/tmp/RtmpFKVgLG/mapSpain/grid/grids_for_single_eu25_countries_etrs_laea_10k.zip' cannot be opened
 esp <- esp_get_spain(moveCAN = FALSE)
 
 library(ggplot2)
